@@ -1,0 +1,36 @@
+{
+  "appVersion": "v2.1",
+  "v": "2026-12-04 (v2.1)",
+  "committeeIds": ["423", "18986", "313"],
+  "appCodes": {
+    "71": {"code": "71", "requiresRecyclate": false, "note": "Application Code 71 verified"},
+    "72": {"code": "72", "requiresRecyclate": true, "note": "Application Code 72 requires recyclate question answered"}
+  },
+  "lu": {
+    "7439-92-1": {"Substance name": "Lead", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "63", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)", "Battery limit": "Portable batteries: max 0.01%; vehicle batteries: max 0.1%"},
+    "7440-43-9": {"Substance name": "Cadmium", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "23", "RoHS limit": "0.01% (Annex II)", "ELV limit": "0.01% (Reg 2026/1738 Annex IV)", "Battery limit": "Portable batteries: max 0.002%; EV/SLI: max 0.01%"},
+    "7439-97-6": {"Substance name": "Mercury", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Annex XVII entries": "18a", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)", "Battery limit": "Max 0.0005% mercury metal by weight"},
+    "18540-29-9": {"Substance name": "Chromium VI (Hexavalent chromium)", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Annex XIV (authorisation)": "Entry 16", "REACH Annex XVII entries": "47", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)", "Battery limit": "Max 0.1% in homogeneous material"},
+    "117-81-7": {"Substance name": "Bis(2-ethylhexyl) phthalate (DEHP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 4", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
+    "85-68-7": {"Substance name": "Benzyl butyl phthalate (BBP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 5", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
+    "84-74-2": {"Substance name": "Dibutyl phthalate (DBP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 6", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
+    "84-69-5": {"Substance name": "Diisobutyl phthalate (DIBP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 7", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
+    "59536-65-1": {"Substance name": "Polybrominated biphenyls (PBB)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Annex XVII entries": "8", "RoHS limit": "0.1% (Annex II)"},
+    "1163-19-5": {"Substance name": "Decabromodiphenyl ether (decaBDE)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "67", "RoHS limit": "0.1% (Annex II)"},
+    "335-67-1": {"Substance name": "Perfluorooctanoic acid (PFOA)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "PFAS": "0.025 mg/kg: EU POPs Regulation"},
+    "1763-23-1": {"Substance name": "Perfluorooctane sulfonic acid (PFOS)", "Highest category": "Banned / prohibited", "GADSL class": "P", "PFAS": "0.025 mg/kg: EU POPs Regulation"},
+    "355-46-4": {"Substance name": "Perfluorohexane sulfonic acid (PFHxS)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "PFAS": "0.025 mg/kg: EU POPs Regulation"},
+    "375-95-1": {"Substance name": "Perfluorononanoic acid (PFNA)", "Highest category": "Restricted or conditional", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "68", "PFAS": "0.025 mg/kg: REACH Annex XVII entry 68"},
+    "307-24-4": {"Substance name": "Undecafluorohexanoic acid (PFHxA)", "Highest category": "Restricted or conditional", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "79", "PFAS": "0.025 mg/kg: REACH Annex XVII entry 79"},
+    "10043-35-3": {"Substance name": "Boric acid", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes", "Biocide (BPR) status": "Approved (PT08)", "Track as biocide (CL-07)": "Yes"},
+    "1303-96-4": {"Substance name": "Disodium tetraborate, anhydrous", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes", "Biocide (BPR) status": "Approved (PT08)", "Track as biocide (CL-07)": "Yes"},
+    "2634-33-5": {"Substance name": "1,2-benzisothiazol-3(2H)-one (BIT)", "Highest category": "Declarable", "GADSL class": "D", "Biocide (BPR) status": "Approved (PT06, PT09)", "Track as biocide (CL-07)": "Yes"},
+    "2682-20-4": {"Substance name": "2-methylisothiazol-3(2H)-one (MIT)", "Highest category": "Declarable", "GADSL class": "D", "Biocide (BPR) status": "Approved (PT06, PT11)", "Track as biocide (CL-07)": "Yes"},
+    "80-05-7": {"Substance name": "Bisphenol A (BPA)", "Highest category": "Restricted or conditional", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "66"},
+    "1317-36-8": {"Substance name": "Lead monoxide (lead oxide)", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"},
+    "12060-00-3": {"Substance name": "Lead titanium trioxide", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"},
+    "12626-81-2": {"Substance name": "Lead titanium zirconium oxide", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"},
+    "7440-48-4": {"Substance name": "Cobalt", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes"},
+    "110-54-3": {"Substance name": "n-Hexane", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes"}
+  }
+}

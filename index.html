@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOM Compliance">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>BOM &amp; Material Compliance Suite</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+        colors: {
+          brand: {
+            50: '#ecfdf5',
+            100: '#d1fae5',
+            500: '#10b981',
+            600: '#0b6e4f',
+            700: '#08553d',
+            800: '#064e3b'
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.65); }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-150">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">BOM &amp; Material Compliance Suite</h1>
+            <span id="appVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">v2.1</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">BOM Analysis, Regulation Checklist &amp; Customer Requirements</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="installAppBtn" type="button" onclick="installPWA()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span>Install App</span>
+        </button>
+        <span id="trialBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="trialBadgeText">5-Day Free Trial &bull; $20/mo</span>
+        </span>
+        <div id="userHeaderControls" class="hidden flex items-center gap-2">
+          <span id="userDisplayEmail" class="text-xs font-medium text-slate-600 dark:text-slate-300 hidden lg:inline"></span>
+          <button type="button" onclick="openBillingModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300 border border-brand-200 dark:border-brand-800 hover:bg-brand-100 transition">
+            Plan
+          </button>
+          <button type="button" onclick="logoutUser()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Log out
+          </button>
+        </div>
+        <button id="themeToggle" type="button" title="Toggle Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- INSTALL MODAL -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-lg w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Install App on Your Device</h3>
+        <button type="button" onclick="closeInstallModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-3">
+        <p>Install once from your live link. Future updates pushed by Admin update your existing app in-place automatically.</p>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <div class="font-semibold text-slate-900 dark:text-white">Android (Chrome / Edge):</div>
+          <p class="text-xs">Tap the browser menu (<strong>&#8942;</strong>) &rarr; <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <div class="font-semibold text-slate-900 dark:text-white">iPhone &amp; iPad (Safari):</div>
+          <p class="text-xs">Tap the <strong>Share</strong> icon &rarr; <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <div class="font-semibold text-slate-900 dark:text-white">Windows / Mac (Chrome / Edge):</div>
+          <p class="text-xs">Click the <strong>Install</strong> icon in the address bar.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <button type="button" onclick="markAsInstalled()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Already Installed (Hide Button)
+        </button>
+        <button type="button" onclick="closeInstallModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATION GATE: SINGLE-USER MOBILE OTP BINDING -->
+  <section id="authGate" class="flex-1 flex items-center justify-center px-4 py-10">
+    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-2 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
+      <div class="p-8 sm:p-10 bg-gradient-to-br from-brand-700 to-brand-800 text-white flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-emerald-100 border border-white/20">
+            Single-User Mobile OTP &bull; 5-Day Trial
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+            BOM Analysis, Regulation Checklist &amp; Customer Requirements
+          </h2>
+          <p class="text-sm text-emerald-100/90 leading-relaxed">
+            Each credential set is bound to <strong>one single user &amp; one registered mobile number</strong>. Every login requires OTP verification on that registered mobile number—even after subscribing at <strong>$20 / month</strong>.
+          </p>
+          <ul class="space-y-2.5 text-sm text-emerald-50 pt-2">
+            <li class="flex items-start gap-2.5">
+              <span class="font-bold text-emerald-300">&#10003;</span>
+              <span><strong>Single-User &amp; Mobile OTP Lock:</strong> Only one user per account; every login verifies via registered mobile OTP</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-bold text-emerald-300">&#10003;</span>
+              <span><strong>PLM &amp; Direct BOM Matching:</strong> Auto-detects PLM vs. Direct BOM, multi-supplier &amp; shared-word matches</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-bold text-emerald-300">&#10003;</span>
+              <span><strong>IMDS Recommendation Checklist:</strong> Classification, std. mat. no., symbol, norms, marking, recyclate &amp; app codes 71/72</span>
+            </li>
+          </ul>
+        </div>
+        <div class="pt-4 border-t border-white/15 flex items-center justify-between text-xs text-emerald-200">
+          <span>Days 1–5: <strong>$0 (Free Trial)</strong></span>
+          <span>After Day 5: <strong>$20 / month</strong></span>
+        </div>
+      </div>
+
+      <div class="p-8 sm:p-10 flex flex-col justify-center">
+        <div class="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-6">
+          <button id="authTabSignup" type="button" onclick="switchAuthTab('signup')" class="flex-1 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition">
+            Create Single-User Account
+          </button>
+          <button id="authTabLogin" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+            Mobile OTP Login
+          </button>
+        </div>
+
+        <form id="signupForm" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Full Name (Single User) *</label>
+            <input id="su_name" type="text" required placeholder="Your full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Registered Mobile Number (Bound to Account) *</label>
+            <input id="su_mobile" type="tel" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Email *</label>
+            <input id="su_email" type="email" required placeholder="name@domain.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Password (min 6 characters) *</label>
+            <input id="su_pw" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <p id="authErr" class="text-xs text-red-600 dark:text-red-400 font-medium hidden"></p>
+          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+            Bind Mobile &amp; Start 5-Day Trial &rarr;
+          </button>
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+            <span class="flex-shrink mx-3 text-[11px] text-slate-400 uppercase font-semibold">Owner / Admin</span>
+            <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+          </div>
+          <button type="button" onclick="enterAsAdmin()" class="w-full py-2.5 px-4 rounded-xl border-2 border-brand-600 text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/50 text-sm font-semibold transition">
+            Enter as Admin (Owner — No Login Required)
+          </button>
+        </form>
+
+        <form id="loginForm" class="space-y-3.5 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Email *</label>
+            <input id="li_email" type="email" required placeholder="name@domain.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Password *</label>
+            <input id="li_pw" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Registered Mobile Number *</label>
+            <div class="flex gap-2">
+              <input id="li_mobile" type="tel" required placeholder="+91 98765 43210" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <button type="button" onclick="sendLoginOtp()" class="px-3.5 py-2.5 rounded-xl border border-brand-600 text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/50 text-xs font-semibold whitespace-nowrap transition">
+                Send OTP
+              </button>
+            </div>
+          </div>
+          <div id="otpBox" class="hidden space-y-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-3">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-emerald-900 dark:text-emerald-200">Enter Mobile OTP *</label>
+              <span id="otpHint" class="text-[11px] font-mono text-emerald-700 dark:text-emerald-300"></span>
+            </div>
+            <input id="li_otp" type="text" maxlength="6" placeholder="6-digit OTP" class="w-full px-3.5 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <p id="loginErr" class="text-xs text-red-600 dark:text-red-400 font-medium hidden"></p>
+          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+            Verify OTP &amp; Sign In &rarr;
+          </button>
+          <button type="button" onclick="enterAsAdmin()" class="w-full py-2.5 px-4 rounded-xl border-2 border-brand-600 text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/50 text-sm font-semibold transition">
+            Enter as Admin (Owner — No Login Required)
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUBSCRIPTION PAYWALL -->
+  <section id="paywallGate" class="hidden flex-1 flex items-center justify-center px-4 py-10">
+    <div class="max-w-lg w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 shadow-xl text-center space-y-5">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300 mx-auto flex items-center justify-center font-bold text-xl">
+        !
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-2xl font-bold">Your 5-Day Free Trial Has Ended</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          Subscribe to the <strong>BOM &amp; Material Compliance Pro Plan</strong> for <strong>$20 / month</strong>. Single-user binding and registered mobile OTP login remain mandatory after payment.
+        </p>
+      </div>
+      <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-5 text-left space-y-2.5">
+        <div class="flex items-baseline justify-between">
+          <span class="font-bold text-base">Monthly Subscription</span>
+          <div><span class="text-2xl font-bold text-brand-600 dark:text-brand-500">$20</span><span class="text-xs text-slate-500"> / month</span></div>
+        </div>
+        <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-700">
+          <li>&#10003; Single-User Account &amp; Mandatory Registered Mobile OTP Every Login</li>
+          <li>&#10003; PLM &amp; Direct BOM Analysis with Multi-Supplier &amp; Shared-Word Matching</li>
+          <li>&#10003; Regulation Checklist (Classification, Marking, Recyclate, App Codes 71 &amp; 72)</li>
+          <li>&#10003; Customer Requirements Verification &amp; Excel Exports</li>
+        </ul>
+      </div>
+      <div class="space-y-2.5">
+        <button type="button" onclick="activateSubscription()" class="w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+          Subscribe Now — $20 / month (Single User)
+        </button>
+        <button type="button" onclick="logoutUser()" class="w-full py-2 px-4 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+          Sign out or switch account
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Billing / Plan Modal -->
+  <div id="billingModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Subscription &amp; Single-User OTP Status</h3>
+        <button type="button" onclick="closeBillingModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div id="billingModalBody" class="text-sm space-y-3 text-slate-600 dark:text-slate-300"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeBillingModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Close</button>
+        <button id="modalSubBtn" type="button" onclick="activateSubscription()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Subscribe ($20/mo)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main id="appWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Trial / Plan & Single-User OTP Banner -->
+    <div id="planBanner" class="rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div id="planBannerText" class="text-emerald-900 dark:text-emerald-200 font-medium"></div>
+      <div class="flex flex-wrap gap-2">
+        <button id="bannerInstallBtn" type="button" onclick="installPWA()" class="px-3 py-1.5 rounded-lg border border-brand-600 text-brand-700 dark:text-brand-300 font-semibold hover:bg-brand-100/50 transition">
+          Install App
+        </button>
+        <button type="button" onclick="openBillingModal()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold transition">
+          Manage Plan ($20/mo)
+        </button>
+      </div>
+    </div>
+
+    <!-- In-Place Update Banner -->
+    <div id="updateBanner" class="hidden rounded-2xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-4 py-3 flex items-center justify-between gap-3 text-xs">
+      <div class="text-blue-900 dark:text-blue-200 font-medium">
+        New update from Admin is ready — refresh your existing app in-place.
+      </div>
+      <button type="button" onclick="applyAppUpdate()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition">
+        Update App Now
+      </button>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-3 text-sm">
+      <span id="toastMsg" class="flex-1"></span>
+      <button onclick="hideToast()" class="text-slate-400 hover:text-white font-bold px-1">&times;</button>
+    </div>
+
+    <!-- Strictly 3 Core Tabs: 1. IMDS Matching, 2. Regulation Checklist, 3. Customer Requirements -->
+    <nav class="flex flex-wrap gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" aria-label="Modules">
+      <button id="tabBtn1" onclick="showMod(1)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-brand-600 text-white shadow-sm">
+        1. IMDS Matching
+      </button>
+      <button id="tabBtn2" onclick="showMod(2)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        2. Regulation Checklist
+      </button>
+      <button id="tabBtn3" onclick="showMod(3)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+        3. Customer Requirements
+      </button>
+    </nav>
+
+    <!-- MODULE 1: IMDS MATCHING (AUTO-DETECTS PLM BOM VS. DIRECT BOM WITH SUPPLIER INFO) -->
+    <section id="mod1" class="space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">BOM Analysis &amp; IMDS Matching</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Auto-detects <strong>PLM BOM</strong> (removes Specification, keeps Level 0 / Standard, 3-pass part match) vs. <strong>Direct BOM with Supplier Info</strong> (checks exact part + supplier match with latest transmitted date, multi-supplier split, prefix/suffix &amp; legal-form cleanup, ZAKLAD/GAWEL handling, and &ge;1 shared word match). Processed 100% locally.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+            <button onclick="loadDemoMod1('plm')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+              Sample PLM BOM
+            </button>
+            <button onclick="loadDemoMod1('direct')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-brand-600 text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/40 transition">
+              Sample Direct BOM
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-500">Required</span>
+              <h3 class="font-semibold text-sm mt-0.5">1. BOM File (.xlsx / .xls / .csv)</h3>
+              <p id="n1" class="text-xs text-slate-500 dark:text-slate-400 mt-1 break-all">PLM BOM or Direct BOM (with supplier column)</p>
+            </div>
+            <div>
+              <input id="f1" type="file" accept=".xlsx,.xls,.csv" hidden>
+              <button type="button" onclick="document.getElementById('f1').click()" class="w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm">
+                Choose BOM File
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-500">Required</span>
+              <h3 class="font-semibold text-sm mt-0.5">2. IMDS Received List (.xlsx / .csv)</h3>
+              <p id="n2" class="text-xs text-slate-500 dark:text-slate-400 mt-1 break-all">Not loaded yet</p>
+            </div>
+            <div>
+              <input id="f2" type="file" accept=".xlsx,.xls,.csv" hidden>
+              <button type="button" onclick="document.getElementById('f2').click()" class="w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm">
+                Choose IMDS File
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Optional (PLM Mode)</span>
+              <h3 class="font-semibold text-sm mt-0.5">3. Supplier Filter (.xlsx / .csv)</h3>
+              <p id="n3" class="text-xs text-slate-500 dark:text-slate-400 mt-1 break-all">Used when BOM does not carry supplier per row</p>
+            </div>
+            <div>
+              <input id="f3" type="file" accept=".xlsx,.xls,.csv" hidden>
+              <button type="button" onclick="document.getElementById('f3').click()" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold transition">
+                Choose Supplier File
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="out" class="space-y-4"></div>
+    </section>
+
+    <!-- MODULE 2: REGULATION CHECKLIST (IMDS RECOMMENDATIONS + APP CODES 71 & 72) -->
+    <section id="mod2" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">Regulation Checklist &amp; IMDS Verification</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Checks material classification, std. material no. (Class 1–4, exempt for Committee IDs 423 / 18986 / 313), symbol, norms &amp; standards, polymeric parts marking, recyclate, and Application Codes 71 &amp; 72 (recyclate check for 72).</p>
+          </div>
+          <button onclick="loadDemoMod2()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+            Load Sample Report
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div id="r2n" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Built-in Regulation Engine Active &bull; Committee Exempt IDs: 423, 18986, 313 &bull; App Codes 71 &amp; 72</div>
+          <div id="adminRefControls" class="hidden shrink-0 flex flex-wrap gap-2">
+            <input id="r2ref" type="file" accept=".xlsx" hidden>
+            <button type="button" onclick="document.getElementById('r2ref').click()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+              Admin: Import Reference .xlsx
+            </button>
+            <button type="button" onclick="exportRegulationsJson()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">
+              Admin: Export regulations.json
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-500">Required</span>
+              <h3 class="font-semibold text-sm mt-0.5">1. IMDS Creation Report (.pdf / .xlsx)</h3>
+              <p id="r2n2" class="text-xs text-slate-500 dark:text-slate-400 mt-1 break-all">Not loaded yet</p>
+            </div>
+            <div>
+              <input id="r2b" type="file" accept=".pdf,.xlsx,.xls,.csv" hidden>
+              <button type="button" onclick="document.getElementById('r2b').click()" class="w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm">
+                Choose Creation Report (PDF / Excel)
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Optional</span>
+              <h3 class="font-semibold text-sm mt-0.5">2. BOM for Weight Check</h3>
+              <p id="r2n3" class="text-xs text-slate-500 dark:text-slate-400 mt-1 break-all">Checks missing parts &amp; weight deviation bands</p>
+            </div>
+            <div>
+              <input id="r2c" type="file" accept=".xlsx,.xls,.csv" hidden>
+              <button type="button" onclick="document.getElementById('r2c').click()" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-semibold transition">
+                Choose BOM (Optional)
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Optional</span>
+              <h3 class="font-semibold text-sm mt-0.5">3. Customer Requirement</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Verify customer data in IMDS report (Tab 3)</p>
+            </div>
+            <div>
+              <select id="r2custSelect" onchange="r2go()" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="">No customer requirement selected</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <details id="mapDetails" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-4 hidden">
+          <summary class="text-sm font-semibold cursor-pointer select-none flex items-center justify-between">
+            <span>Column Mapping (auto-detected)</span>
+            <span class="text-xs text-brand-600 dark:text-brand-500">Re-runs automatically</span>
+          </summary>
+          <div id="r2m" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-4"></div>
+        </details>
+      </div>
+
+      <div id="r2o" class="space-y-4"></div>
+    </section>
+
+    <!-- MODULE 3: CUSTOMER REQUIREMENTS -->
+    <section id="mod3" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-lg font-bold">Customer Requirements Verification</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Define customer part number formats (regex), supplier codes, and IMDS company IDs. Select the customer in Tab 2 to verify whether customer data in your IMDS creation report is accurate.</p>
+        </div>
+
+        <form id="custForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Customer Name *</label>
+            <input id="cu_n" type="text" required placeholder="Customer name" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Supplier Code</label>
+            <input id="cu_s" type="text" placeholder="e.g. 104928" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">IMDS Company ID</label>
+            <input id="cu_i" type="text" placeholder="e.g. 54321" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Part Number Regex</label>
+            <input id="cu_p" type="text" placeholder="e.g. \d{3}\.\d{3}-[A-Z]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <button type="submit" class="w-full py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm">
+              Save Requirement
+            </button>
+          </div>
+        </form>
+        <p id="cu_err" class="text-xs text-red-600 dark:text-red-400 font-medium hidden"></p>
+
+        <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="px-4 py-3">Customer</th>
+                <th class="px-4 py-3">Supplier Code</th>
+                <th class="px-4 py-3">IMDS Company ID</th>
+                <th class="px-4 py-3">Part Number Regex</th>
+                <th class="px-4 py-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="custTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+    BOM &amp; Material Compliance Suite &bull; v2.1 &bull; Single-User Mobile OTP &bull; 100% Local Processing
+  </footer>
+
+<!-- Embedded Built-In Reference Data (Confidential Internal Engine Only) -->
+<script type="application/json" id="refdata">
+{
+  "appVersion": "v2.1",
+  "v": "2026-12-04 (v2.1)",
+  "committeeIds": ["423", "18986", "313"],
+  "appCodes": {
+    "71": {"code": "71", "requiresRecyclate": false, "note": "Application Code 71 verified"},
+    "72": {"code": "72", "requiresRecyclate": true, "note": "Application Code 72 requires recyclate question answered"}
+  },
+  "lu": {
+    "7439-92-1": {"Substance name": "Lead", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "63", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)", "Battery limit": "Portable batteries: max 0.01%; vehicle batteries: max 0.1%"},
+    "7440-43-9": {"Substance name": "Cadmium", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "23", "RoHS limit": "0.01% (Annex II)", "ELV limit": "0.01% (Reg 2026/1738 Annex IV)", "Battery limit": "Portable batteries: max 0.002%; EV/SLI: max 0.01%"},
+    "7439-97-6": {"Substance name": "Mercury", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Annex XVII entries": "18a", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)", "Battery limit": "Max 0.0005% mercury metal by weight"},
+    "18540-29-9": {"Substance name": "Chromium VI (Hexavalent chromium)", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Annex XIV (authorisation)": "Entry 16", "REACH Annex XVII entries": "47", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)", "Battery limit": "Max 0.1% in homogeneous material"},
+    "117-81-7": {"Substance name": "Bis(2-ethylhexyl) phthalate (DEHP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 4", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
+    "85-68-7": {"Substance name": "Benzyl butyl phthalate (BBP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 5", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
+    "84-74-2": {"Substance name": "Dibutyl phthalate (DBP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 6", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
+    "84-69-5": {"Substance name": "Diisobutyl phthalate (DIBP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 7", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
+    "59536-65-1": {"Substance name": "Polybrominated biphenyls (PBB)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Annex XVII entries": "8", "RoHS limit": "0.1% (Annex II)"},
+    "1163-19-5": {"Substance name": "Decabromodiphenyl ether (decaBDE)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "67", "RoHS limit": "0.1% (Annex II)"},
+    "335-67-1": {"Substance name": "Perfluorooctanoic acid (PFOA)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "PFAS": "0.025 mg/kg: EU POPs Regulation"},
+    "1763-23-1": {"Substance name": "Perfluorooctane sulfonic acid (PFOS)", "Highest category": "Banned / prohibited", "GADSL class": "P", "PFAS": "0.025 mg/kg: EU POPs Regulation"},
+    "355-46-4": {"Substance name": "Perfluorohexane sulfonic acid (PFHxS)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "PFAS": "0.025 mg/kg: EU POPs Regulation"},
+    "375-95-1": {"Substance name": "Perfluorononanoic acid (PFNA)", "Highest category": "Restricted or conditional", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "68", "PFAS": "0.025 mg/kg: REACH Annex XVII entry 68"},
+    "307-24-4": {"Substance name": "Undecafluorohexanoic acid (PFHxA)", "Highest category": "Restricted or conditional", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "79", "PFAS": "0.025 mg/kg: REACH Annex XVII entry 79"},
+    "10043-35-3": {"Substance name": "Boric acid", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes", "Biocide (BPR) status": "Approved (PT08)", "Track as biocide (CL-07)": "Yes"},
+    "1303-96-4": {"Substance name": "Disodium tetraborate, anhydrous", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes", "Biocide (BPR) status": "Approved (PT08)", "Track as biocide (CL-07)": "Yes"},
+    "2634-33-5": {"Substance name": "1,2-benzisothiazol-3(2H)-one (BIT)", "Highest category": "Declarable", "GADSL class": "D", "Biocide (BPR) status": "Approved (PT06, PT09)", "Track as biocide (CL-07)": "Yes"},
+    "2682-20-4": {"Substance name": "2-methylisothiazol-3(2H)-one (MIT)", "Highest category": "Declarable", "GADSL class": "D", "Biocide (BPR) status": "Approved (PT06, PT11)", "Track as biocide (CL-07)": "Yes"},
+    "80-05-7": {"Substance name": "Bisphenol A (BPA)", "Highest category": "Restricted or conditional", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "66"},
+    "1317-36-8": {"Substance name": "Lead monoxide (lead oxide)", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"},
+    "12060-00-3": {"Substance name": "Lead titanium trioxide", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"},
+    "12626-81-2": {"Substance name": "Lead titanium zirconium oxide", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"},
+    "7440-48-4": {"Substance name": "Cobalt", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes"},
+    "110-54-3": {"Substance name": "n-Hexane", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes"}
+  },
+  "ms": [
+    ["M001", "ERROR", "Weight needs to be higher than zero"],
+    ["M002", "ERROR", "No symbol specified"],
+    ["M003", "ERROR", "This Classification can not be used"],
+    ["M004", "ERROR", "default name"],
+    ["M005", "ERROR", "Range of portion may not exceed"],
+    ["M006", "ERROR", "No classification specified"],
+    ["M007", "ERROR", "Polymeric parts marking question has not been answered"],
+    ["M008", "ERROR", "requires polymeric parts marking question to be answered"],
+    ["M009", "ERROR", "More than 10% not specified"],
+    ["M010", "ERROR", "must not be marked as confidential"],
+    ["M011", "ERROR", "Substance wildcards must not be marked"],
+    ["M012", "ERROR", "Recyclate question must be answered"],
+    ["M013", "ERROR", "Applications have to be selected"],
+    ["M014", "ERROR", "regulatory information is missing"],
+    ["M015", "WARNING", "regulatory information is incomplete"],
+    ["M016", "ERROR", "Sum of fixed values and range values"],
+    ["M017", "WARNING", "10 years ago"],
+    ["M018", "ERROR", "Preliminary MDSs can only be referenced"],
+    ["M019", "ERROR", "Deviation must not exceed"]
+  ],
+  "cl": {
+    "1": "No", "1.1": "Yes", "1.1.1": "Yes", "1.1.2": "Yes", "1.2": "Yes",
+    "2": "No", "2.1": "Yes", "2.1.1": "Yes", "2.1.2": "Yes", "2.2": "Yes",
+    "3": "No", "3.1": "Yes", "3.2": "Yes", "3.3": "Yes", "3.4": "Yes", "3.5": "Yes",
+    "4": "No", "4.1": "Yes", "4.2": "Yes",
+    "5": "No", "5.1": "No", "5.1.a": "Yes", "5.1.b": "Yes", "5.2": "Yes", "5.3": "Yes",
+    "5.4": "No", "5.4.1": "Yes", "5.4.2": "Yes", "5.4.3": "Yes", "5.5": "No", "5.5.1": "Yes", "5.5.2": "Yes",
+    "6": "No", "6.1": "Yes", "6.2": "Yes", "6.3": "Yes",
+    "7": "No", "7.1": "Yes", "7.2": "Yes", "7.3": "Yes",
+    "8": "No", "8.1": "Yes", "8.2": "Yes",
+    "9": "No", "9.1": "Yes", "9.2": "Yes", "9.3": "Yes", "9.4": "Yes"
+  },
+  "bd": [
+    [0, 1, 1.0],
+    [1, 100, 0.1],
+    [100, 1000, 0.05],
+    [1000, 10000, 0.02],
+    [10000, 100000, 0.01],
+    [100000, 1e18, 0.005]
+  ]
+}
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const xlSafe = v => (typeof v === "string" && v && /^[=+\-@\t\r]/.test(v)) ? "'" + v : v;
+
+const USERS_KEY = "bom_analyser_users_v2";
+const SESSION_KEY = "bom_analyser_session_v2";
+const CUST_KEY = "bom_analyser_customers_v2";
+const CUSTOM_REF_KEY = "bom_analyser_custom_ref_v1";
+const INSTALLED_KEY = "bom_analyser_installed_v1";
+const TRIAL_DAYS = 5;
+const TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
+
+function normalizeMobile(raw) {
+  return String(raw || "").replace(/[^\d+]/g, "").trim();
+}
+
+function isAdminSession() {
+  return localStorage.getItem(SESSION_KEY) === "admin@owner.local";
+}
+
+function applyRolePermissions() {
+  const admin = isAdminSession();
+  const adminRefControls = $("adminRefControls");
+  if (adminRefControls) adminRefControls.classList.toggle("hidden", !admin);
+}
+
+function isRunningStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+         window.matchMedia("(display-mode: fullscreen)").matches ||
+         window.navigator.standalone === true;
+}
+
+function updateInstallButtonsVisibility() {
+  const hidden = isRunningStandalone() || localStorage.getItem(INSTALLED_KEY) === "1";
+  const topBtn = $("installAppBtn");
+  const bannerBtn = $("bannerInstallBtn");
+  if (topBtn) topBtn.classList.toggle("hidden", hidden);
+  if (bannerBtn) bannerBtn.classList.toggle("hidden", hidden);
+}
+
+function markAsInstalled() {
+  try { localStorage.setItem(INSTALLED_KEY, "1"); } catch (e) {}
+  updateInstallButtonsVisibility();
+  closeInstallModal();
+  showToast("Install button hidden — app is ready.");
+}
+
+window.addEventListener("appinstalled", () => {
+  try { localStorage.setItem(INSTALLED_KEY, "1"); } catch (e) {}
+  updateInstallButtonsVisibility();
+  closeInstallModal();
+  showToast("App installed on your device.");
+});
+
+updateInstallButtonsVisibility();
+
+let waitingSW = null;
+
+if ("serviceWorker" in navigator && /^https?:/.test(window.location.protocol)) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").then(reg => {
+      reg.update().catch(() => {});
+      if (reg.waiting) {
+        waitingSW = reg.waiting;
+        $("updateBanner").classList.remove("hidden");
+      }
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) {
+            waitingSW = nw;
+            $("updateBanner").classList.remove("hidden");
+          }
+        });
+      });
+    }).catch(() => {});
+
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+  });
+}
+
+function applyAppUpdate() {
+  if (waitingSW) {
+    waitingSW.postMessage({ type: "SKIP_WAITING" });
+  } else {
+    window.location.reload();
+  }
+}
+
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  if (localStorage.getItem(INSTALLED_KEY) === "1" || isRunningStandalone()) return;
+  deferredInstallPrompt = e;
+  updateInstallButtonsVisibility();
+});
+
+function installPWA() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(choice => {
+      if (choice && choice.outcome === "accepted") {
+        try { localStorage.setItem(INSTALLED_KEY, "1"); } catch (e) {}
+        updateInstallButtonsVisibility();
+      }
+      deferredInstallPrompt = null;
+    });
+    return;
+  }
+  $("installModal").classList.remove("hidden");
+}
+
+function closeInstallModal() {
+  $("installModal").classList.add("hidden");
+}
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch (e) { return {}; }
+}
+function saveUsers(u) {
+  try { localStorage.setItem(USERS_KEY, JSON.stringify(u)); } catch (e) {}
+}
+function getCurrentUser() {
+  const email = localStorage.getItem(SESSION_KEY);
+  if (!email) return null;
+  if (email === "admin@owner.local") {
+    return { name: "Admin (Owner)", email: "admin@owner.local", isAdmin: true, plan: "admin", trialEndsAt: Infinity };
+  }
+  const users = getUsers();
+  return users[email] || null;
+}
+
+function enterAsAdmin() {
+  localStorage.setItem(SESSION_KEY, "admin@owner.local");
+  applyRolePermissions();
+  updateAuthUI();
+  showToast("Entered as Admin (Owner).");
+}
+
+if (new URLSearchParams(window.location.search).get("admin") === "1") {
+  localStorage.setItem(SESSION_KEY, "admin@owner.local");
+}
+
+let pendingOtp = null;
+
+function switchAuthTab(tab) {
+  const isSignup = tab === "signup";
+  $("signupForm").classList.toggle("hidden", !isSignup);
+  $("loginForm").classList.toggle("hidden", isSignup);
+  $("authTabSignup").className = isSignup
+    ? "flex-1 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition"
+    : "flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+  $("authTabLogin").className = !isSignup
+    ? "flex-1 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition"
+    : "flex-1 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+  $("authErr").classList.add("hidden");
+  $("loginErr").classList.add("hidden");
+}
+
+$("signupForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("su_name").value.trim();
+  const mobile = normalizeMobile($("su_mobile").value);
+  const email = $("su_email").value.trim().toLowerCase();
+  const pw = $("su_pw").value;
+  const errEl = $("authErr");
+  if (!name || mobile.length < 7 || !email || pw.length < 6) {
+    errEl.textContent = "Please fill in name, valid mobile number, email, and password (min 6 chars).";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  const users = getUsers();
+  if (users[email]) {
+    errEl.textContent = "This email is already registered to a single user. Please log in with registered mobile OTP.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  const mobileTaken = Object.values(users).some(x => normalizeMobile(x.mobile) === mobile);
+  if (mobileTaken) {
+    errEl.textContent = "This mobile number is already bound to another single-user account.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  const now = Date.now();
+  users[email] = {
+    name,
+    mobile,
+    email,
+    pwHash: btoa(unescape(encodeURIComponent(pw))),
+    createdAt: now,
+    trialEndsAt: now + TRIAL_MS,
+    plan: "trial",
+    singleUserBound: true
+  };
+  saveUsers(users);
+  localStorage.setItem(SESSION_KEY, email);
+  $("signupForm").reset();
+  applyRolePermissions();
+  updateAuthUI();
+  showToast(`Single-user account bound to ${mobile}. 5-day trial active.`);
+});
+
+function sendLoginOtp() {
+  const email = $("li_email").value.trim().toLowerCase();
+  const pw = $("li_pw").value;
+  const mobile = normalizeMobile($("li_mobile").value);
+  const errEl = $("loginErr");
+  const users = getUsers();
+  const u = users[email];
+  const hash = btoa(unescape(encodeURIComponent(pw)));
+
+  if (!u || u.pwHash !== hash) {
+    errEl.textContent = "Invalid email or password for this single-user account.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  if (!mobile || normalizeMobile(u.mobile) !== mobile) {
+    errEl.textContent = "Only the bound registered mobile number can receive OTP for this account.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  pendingOtp = { email, mobile, code, expiresAt: Date.now() + 5 * 60 * 1000 };
+  errEl.classList.add("hidden");
+  $("otpBox").classList.remove("hidden");
+  $("otpHint").textContent = `Demo OTP: ${code}`;
+  showToast(`OTP sent to registered mobile ${mobile}`);
+}
+
+$("loginForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const email = $("li_email").value.trim().toLowerCase();
+  const pw = $("li_pw").value;
+  const mobile = normalizeMobile($("li_mobile").value);
+  const otp = $("li_otp").value.trim();
+  const errEl = $("loginErr");
+  const users = getUsers();
+  const u = users[email];
+  const hash = btoa(unescape(encodeURIComponent(pw)));
+
+  if (!u || u.pwHash !== hash) {
+    errEl.textContent = "Invalid email or password.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  if (!mobile || normalizeMobile(u.mobile) !== mobile) {
+    errEl.textContent = "Login blocked: mobile number does not match the registered single-user mobile.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  if (!pendingOtp || pendingOtp.email !== email || pendingOtp.mobile !== mobile || Date.now() > pendingOtp.expiresAt) {
+    errEl.textContent = "Please click Send OTP first to receive an OTP on your registered mobile.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  if (otp !== pendingOtp.code) {
+    errEl.textContent = "Incorrect mobile OTP. Please check and try again.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  pendingOtp = null;
+  errEl.classList.add("hidden");
+  localStorage.setItem(SESSION_KEY, email);
+  $("loginForm").reset();
+  $("otpBox").classList.add("hidden");
+  applyRolePermissions();
+  updateAuthUI();
+  showToast(`OTP verified for ${u.name} (${u.mobile}).`);
+});
+
+function logoutUser() {
+  localStorage.removeItem(SESSION_KEY);
+  pendingOtp = null;
+  applyRolePermissions();
+  updateAuthUI();
+  showToast("Signed out. Next login requires registered mobile OTP.");
+}
+
+function activateSubscription() {
+  const u = getCurrentUser();
+  if (!u || u.isAdmin) return;
+  const users = getUsers();
+  if (users[u.email]) {
+    users[u.email].plan = "pro";
+    users[u.email].subscribedAt = Date.now();
+    users[u.email].singleUserBound = true;
+    saveUsers(users);
+  }
+  closeBillingModal();
+  updateAuthUI();
+  showToast("Pro Plan ($20/month) activated for single user with mobile OTP.");
+}
+
+function openBillingModal() {
+  const u = getCurrentUser();
+  if (!u) return;
+  if (u.isAdmin) {
+    $("modalSubBtn").classList.add("hidden");
+    $("billingModalBody").innerHTML = `<div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 font-semibold">Admin Mode — Unlimited Access</div>
+       <p>Only Admin can update regulation data; users receive updates in-place.</p>`;
+    $("billingModal").classList.remove("hidden");
+    return;
+  }
+  const now = Date.now();
+  const msLeft = Math.max(0, u.trialEndsAt - now);
+  const daysLeft = Math.ceil(msLeft / (24 * 60 * 60 * 1000));
+  const endStr = new Date(u.trialEndsAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  if (u.plan === "pro") {
+    $("modalSubBtn").classList.add("hidden");
+    $("billingModalBody").innerHTML = `<div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 font-semibold">Active Plan: Pro Subscription ($20 / month)</div>
+       <p>Single User: <strong>${esc(u.name)}</strong> (${esc(u.email)})<br>Bound Mobile: <strong>${esc(u.mobile || "-")}</strong> (OTP required every login)</p>`;
+  } else {
+    $("modalSubBtn").classList.remove("hidden");
+    $("billingModalBody").innerHTML = `<div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+         <div class="font-semibold text-slate-900 dark:text-white">${msLeft > 0 ? `5-Day Free Trial Active (${daysLeft} day${daysLeft === 1 ? "" : "s"} remaining)` : "5-Day Free Trial Expired"}</div>
+         <div class="text-xs text-slate-500 mt-1">Trial end date: ${esc(endStr)} &bull; Bound Mobile: ${esc(u.mobile || "-")}</div>
+       </div>
+       <p>After your 5-day trial ends, continued access is <strong>$20 / month</strong> for this single user only, with mobile OTP on every login.</p>`;
+  }
+  $("billingModal").classList.remove("hidden");
+}
+
+function closeBillingModal() {
+  $("billingModal").classList.add("hidden");
+}
+
+function updateAuthUI() {
+  const u = getCurrentUser();
+  if (!u) {
+    $("authGate").classList.remove("hidden");
+    $("paywallGate").classList.add("hidden");
+    $("appWorkspace").classList.add("hidden");
+    $("userHeaderControls").classList.add("hidden");
+    $("trialBadgeText").textContent = "5-Day Free Trial • $20/mo";
+    return;
+  }
+
+  $("userHeaderControls").classList.remove("hidden");
+  $("userDisplayEmail").textContent = u.isAdmin ? "Admin" : u.email;
+
+  const now = Date.now();
+  const isAdmin = !!u.isAdmin;
+  const isPro = u.plan === "pro";
+  const msLeft = u.trialEndsAt - now;
+  const hasAccess = isAdmin || isPro || msLeft > 0;
+
+  $("authGate").classList.add("hidden");
+  if (!hasAccess) {
+    $("paywallGate").classList.remove("hidden");
+    $("appWorkspace").classList.add("hidden");
+    $("trialBadgeText").textContent = "Trial Expired • $20/mo";
+    return;
+  }
+
+  $("paywallGate").classList.add("hidden");
+  $("appWorkspace").classList.remove("hidden");
+
+  if (isAdmin) {
+    $("trialBadgeText").textContent = "Admin • Unlimited";
+    $("planBannerText").innerHTML = `Signed in as <strong>Admin</strong> &bull; Single-user mobile OTP policy active for standard accounts.`;
+  } else if (isPro) {
+    $("trialBadgeText").textContent = "Pro ($20/mo) • Active";
+    $("planBannerText").innerHTML = `Single User: <strong>${esc(u.name)}</strong> (${esc(u.mobile || "")}) &bull; <strong>Pro Plan ($20/month)</strong> &bull; Mobile OTP required every login.`;
+  } else {
+    const daysLeft = Math.max(1, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
+    const endStr = new Date(u.trialEndsAt).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    $("trialBadgeText").textContent = `Free Trial: ${daysLeft}d left`;
+    $("planBannerText").innerHTML = `Single User: <strong>${esc(u.name)}</strong> (${esc(u.mobile || "")}) &bull; Free Trial: <strong>${daysLeft} day${daysLeft === 1 ? "" : "s"} remaining</strong> (ends ${esc(endStr)}), then <strong>$20/month</strong>.`;
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  $("toastMsg").textContent = msg;
+  $("toast").classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 4500);
+}
+function hideToast() { $("toast").classList.add("hidden"); }
+
+(function initTheme() {
+  const saved = localStorage.getItem("bom_theme");
+  if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+    document.documentElement.classList.add("dark");
+  }
+  $("themeToggle").onclick = () => {
+    const isDark = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("bom_theme", isDark ? "dark" : "light");
+  };
+})();
+
+function showMod(n) {
+  [1, 2, 3].forEach(i => {
+    $("mod" + i).classList.toggle("hidden", i !== n);
+    const btn = $("tabBtn" + i);
+    if (i === n) {
+      btn.className = "flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-brand-600 text-white shadow-sm";
+    } else {
+      btn.className = "flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800";
+    }
+  });
+  applyRolePermissions();
+  if (n === 3) renderCustomers();
+}
+
+// =========================================================================
+// MODULE 1: IMDS MATCHING (PLM BOM VS. DIRECT BOM + MULTI-SUPPLIER + SHARED WORD)
+// =========================================================================
+let BOM = null, IM = null, SUP = null, RES = null, view = "all";
+
+function readSpreadsheet(file, cb, statusId) {
+  $(statusId).textContent = "Reading " + file.name + "...";
+  const r = new FileReader();
+  r.onload = () => setTimeout(() => {
+    try {
+      const wb = XLSX.read(r.result, { type: "array" });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false });
+      $(statusId).textContent = `${file.name} (${rows.length.toLocaleString()} rows)`;
+      cb(rows);
+    } catch (e) {
+      $(statusId).textContent = "Could not read " + file.name;
+      showToast("Error reading spreadsheet: " + e.message);
+    }
+  }, 20);
+  r.readAsArrayBuffer(file);
+}
+
+$("f1").onchange = e => e.target.files[0] && readSpreadsheet(e.target.files[0], r => { BOM = r; go(); }, "n1");
+$("f2").onchange = e => e.target.files[0] && readSpreadsheet(e.target.files[0], r => { IM = r; go(); }, "n2");
+$("f3").onchange = e => e.target.files[0] && readSpreadsheet(e.target.files[0], r => { SUP = r; go(); }, "n3");
+
+function col(rows, names, re) {
+  const h = Object.keys(rows[0] || {});
+  return h.find(x => names.includes(x.trim())) || h.find(x => re.test(x));
+}
+const keyNorm = v => String(v ?? "").replace(/\u00a0/g, " ").trim().toUpperCase();
+const sq = v => keyNorm(v).replace(/\s/g, "");
+const noA = v => /^A\d/.test(v) ? v.slice(1) : v;
+const core = v => {
+  const x = v.replace(/[_\-.]\d{1,3}$/, "").replace(/[^A-Z0-9]/g, "");
+  const m = x.match(/\d{5,}/g);
+  return m ? m.sort((a, b) => b.length - a.length)[0] : null;
+};
+
+function parseDate(s) {
+  s = String(s || "").trim();
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[1] - 1, +m[2]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/);
+  if (m) return new Date(2000 + +m[3], +m[1] - 1, +m[2]);
+  m = s.match(/^(\d{4})[-.](\d{1,2})[-.](\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+const fmtDate = d => d ? d.toLocaleDateString("en-CA") : "no date";
+
+const LEGAL_ENDINGS = new Set("SRL SPA GMBH AG LTD LIMITED LLC INC CORP CORPORATION CO COMPANY PVT PRIVATE PLC SA SAS SARL BV NV KG OHG LP PTE SDN BHD KK OY AB AS SL SRO ZOO LTDA THE UND AND ZAKLAD GAWEL".split(" "));
+const supplierWords = s => String(s || "")
+  .toUpperCase()
+  .replace(/\[.*?\]/g, " ")
+  .replace(/\./g, " ")
+  .replace(/[^A-Z0-9]+/g, " ")
+  .split(" ")
+  .map(t => t.trim())
+  .filter(t => t.length >= 2 && !LEGAL_ENDINGS.has(t));
+const normName = s => supplierWords(s).join("");
+
+function splitMultiSuppliers(rawVal) {
+  return String(rawVal || "")
+    .split(/[;|]+/)
+    .map(x => x.trim())
+    .filter(Boolean);
+}
+
+function go() {
+  if (!BOM || !IM) return;
+  const B = {
+    lv: col(BOM, ["Level"], /level/i),
+    fn: col(BOM, ["F/N"], /f\/n/i),
+    us: col(BOM, ["Usage"], /usage/i),
+    nm: col(BOM, ["Name", "Part Number", "Part No", "Part/Item No."], /^name$|part.*no|part.*number|item.*no/i),
+    ds: col(BOM, ["Description"], /descr/i),
+    q: col(BOM, ["Quantity"], /quant|qty/i),
+    ty: col(BOM, ["Type"], /^type/i),
+    sup: col(BOM, ["Supplier", "Supplier Name", "Vendor", "Supplier Code", "IMDS Company ID"], /supplier|vendor|company.?id/i)
+  };
+  const I = {
+    pn: col(IM, ["Part/Item No."], /part.*no/i),
+    id: col(IM, ["ID / Version"], /^id/i),
+    fr: col(IM, ["from comp. (Org Unit) [ID-No.]"], /from comp/i),
+    sc: col(IM, ["Supplier Code"], /supplier code/i),
+    st: col(IM, ["Status"], /^status$/i),
+    ty: col(IM, ["Type"], /^type/i),
+    an: col(IM, ["Article Name"], /article/i),
+    w: col(IM, ["ent. Weight"], /ent.*weight/i),
+    sd: col(IM, ["Status Date"], /status date/i),
+    tr: col(IM, ["transmitted"], /transmit/i)
+  };
+
+  const hasDirectSupplierCol = !!B.sup && BOM.some(r => String(r[B.sup] || "").trim() !== "");
+  const isPlmBom = !hasDirectSupplierCol && !!(B.lv && B.fn && B.us);
+
+  const miss = [
+    ...(!B.nm ? ["BOM Part/Name"] : []),
+    ...(isPlmBom ? ["lv", "fn", "us"].filter(k => !B[k]).map(k => "BOM " + k) : []),
+    ...["pn", "id", "fr", "tr"].filter(k => !I[k]).map(k => "IMDS " + k)
+  ];
+  if (miss.length) {
+    $("out").innerHTML = `<div class="rounded-2xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 p-4 text-sm text-red-700 dark:text-red-300 font-medium">Missing required columns: ${esc(miss.join(", "))}</div>`;
+    return;
+  }
+
+  const ex = new Map(), na = new Map(), co = new Map();
+  const lim = new Date();
+  lim.setFullYear(lim.getFullYear() - 10);
+  const add = (m, k, r) => { if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(r); };
+
+  IM.forEach(r => {
+    const k = sq(r[I.pn]);
+    r._d = parseDate(r[I.tr]);
+    r._old = !!(r._d && r._d < lim);
+    add(ex, k, r);
+    add(na, noA(k), r);
+    add(co, core(k), r);
+  });
+
+  const find = v => {
+    const k = sq(v), seen = new Map();
+    const put = (a, t) => (a || []).forEach(r => { if (!seen.has(r)) seen.set(r, t); });
+    put(ex.get(k), "Exact");
+    put(na.get(noA(k)), "With/without A prefix");
+    put(co.get(core(k)), "Prefix/suffix removed (review)");
+    const m = [...seen.keys()];
+    m.forEach(r => r._t = seen.get(r));
+    return m;
+  };
+
+  const sKey = r => {
+    const id = (String(r[I.fr]).match(/\[(\d+)\]/) || [])[1];
+    return id || normName(r[I.fr]);
+  };
+  const latest = a => {
+    const g = new Map();
+    a.forEach(r => {
+      const s = sKey(r), o = g.get(s);
+      if (!o || (r._d && (!o._d || r._d > o._d))) g.set(s, r);
+    });
+    return [...g.values()].sort((x, y) => (y._d ? +y._d : 0) - (x._d ? +x._d : 0));
+  };
+
+  const S = (!hasDirectSupplierCol && SUP && SUP.length) ? {
+    pn: col(SUP, ["Part Number", "Part No", "Part/Item No.", "Name"], /part|item/i),
+    nm: col(SUP, ["Supplier Name", "Supplier"], /supplier.*name|^supplier$|vendor|company name/i),
+    sc: col(SUP, ["Supplier Code"], /supplier code|vendor code/i),
+    id: col(SUP, ["IMDS Company ID", "Company ID"], /company id|imds.*id|org.*id/i)
+  } : null;
+
+  const sm = new Map(), sn = new Map(), sk = new Map();
+  if (S && S.pn) {
+    SUP.forEach(r => {
+      const k = sq(r[S.pn]);
+      if (!k) return;
+      const e = {
+        n: S.nm ? normName(r[S.nm]) : "",
+        w: S.nm ? supplierWords(r[S.nm]) : [],
+        c: S.sc ? sq(r[S.sc]) : "",
+        i: S.id ? String(r[S.id]).replace(/\D/g, "") : "",
+        raw: [S.nm && r[S.nm], S.sc && r[S.sc], S.id && r[S.id]].filter(Boolean).join(" / ")
+      };
+      add(sm, k, e);
+      add(sn, noA(k), e);
+      add(sk, core(k), e);
+    });
+  }
+
+  const buildSupplierEntriesFromText = rawText => splitMultiSuppliers(rawText).map(part => {
+    const idDigits = (part.match(/\[(\d+)\]|^\s*(\d{3,10})\s*$/) || []).slice(1).find(Boolean) || "";
+    const words = supplierWords(part);
+    return {
+      n: words.join(""),
+      w: words,
+      c: sq(part),
+      i: idDigits,
+      raw: part
+    };
+  });
+
+  const sfind = v => { const k = sq(v); return sm.get(k) || sn.get(noA(k)) || sk.get(core(k)) || null; };
+  const okSup = (x, entries) => {
+    const t = normName(x[I.fr]);
+    const tWords = supplierWords(x[I.fr]);
+    const idm = (String(x[I.fr]).match(/\[(\d+)\]/) || [])[1] || "";
+    const scVal = sq(x[I.sc]);
+    let b = "";
+
+    for (const s of entries) {
+      if (s.i && idm && s.i === idm) { b = "Company ID"; break; }
+      if (s.c && scVal && (s.c === scVal || scVal.includes(s.c) || s.c.includes(scVal))) { b = "Supplier code"; break; }
+      if (s.n && t && s.n === t) { b = "Name exact"; break; }
+      if (s.n && t && Math.min(s.n.length, t.length) >= 4 && (t.includes(s.n) || s.n.includes(t))) {
+        b = "Normalized name match";
+      } else if (!b && s.w.length && tWords.length) {
+        const shared = s.w.filter(w => tWords.some(tw => tw === w || (Math.min(tw.length, w.length) >= 5 && (tw.includes(w) || w.includes(tw)))));
+        if (shared.length) {
+          b = `Shared word (${shared[0].toLowerCase()})`;
+        }
+      }
+    }
+    x._sb = b;
+    return !!b;
+  };
+
+  const removed = [], clean = [];
+  let nonStd = 0;
+
+  BOM.forEach((r, i) => {
+    const fn = B.fn ? String(r[B.fn] ?? "").replace(/\u00a0/g, " ").trim() : "";
+    if (isPlmBom && /specification/i.test(fn)) {
+      removed.push({ "Excel row": i + 2, Level: B.lv ? r[B.lv] : "", "F/N": fn, Name: r[B.nm], Description: B.ds ? r[B.ds] : "" });
+      return;
+    }
+    if (isPlmBom) {
+      const us = String(r[B.us]).trim().toLowerCase();
+      const std = String(r[B.lv]).trim() === "0" || us === "standard";
+      if (!std) { nonStd++; return; }
+    }
+
+    const partName = r[B.nm];
+    if (!String(partName || "").trim()) return;
+
+    const all0 = hasDirectSupplierCol ? find(partName).filter(x => x._t === "Exact") : find(partName);
+    const se = hasDirectSupplierCol
+      ? buildSupplierEntriesFromText(r[B.sup])
+      : (S ? sfind(partName) : null);
+
+    const all = (se && se.length) ? all0.filter(x => okSup(x, se)) : all0;
+    const m = latest(all);
+    const others = (se && se.length && !all.length && all0.length) ? [...new Set(all0.map(x => x[I.fr]))].join("; ") : "";
+    const sts = [...new Set(m.map(x => x[I.st]).filter(Boolean))];
+
+    clean.push({
+      "BOM mode": hasDirectSupplierCol ? "Direct BOM" : (isPlmBom ? "PLM BOM" : "Standard BOM"),
+      Level: B.lv ? r[B.lv] : "",
+      "F/N": fn,
+      Quantity: B.q ? r[B.q] : "",
+      Type: B.ty ? r[B.ty] : "",
+      Name: partName,
+      Description: B.ds ? r[B.ds] : "",
+      "IMDS match": m.length ? "Yes" : "No",
+      "Requested supplier": se && se.length ? se.map(s => s.raw).join(" | ") : "",
+      "Supplier rule": (se && se.length)
+        ? (m.length ? "Requested supplier matched (latest transmitted)" : "No match for requested supplier")
+        : (S ? "Not in supplier file (all suppliers shown)" : "All suppliers"),
+      "Other suppliers": others,
+      "Supplier match basis": (se && se.length) ? [...new Set(m.map(x => x._sb).filter(Boolean))].join(" + ") : "",
+      "Match type": [...new Set(m.map(x => x._t).filter(Boolean))].join(" + "),
+      "Age flag": m.some(x => x._old) ? "Submission older than 10 years: " + m.filter(x => x._old).map(x => x[I.fr]).join("; ") : "",
+      "IMDS status": m.length ? sts.join(" / ") : (others ? "Other supplier only" : "Not in received list"),
+      "No. of IMDS entries": m.length,
+      "Suppliers": [...new Set(m.map(x => x[I.fr]).filter(Boolean))].join("\n"),
+      "IMDS IDs (supplier : ID, latest submission)": m.map(x => `${x[I.fr]} : ${x[I.id]} (${fmtDate(x._d)})${x._old ? " OLD >10y" : ""}`).join("\n"),
+      "Supplier codes": [...new Set(m.map(x => x[I.sc]).filter(Boolean))].join("\n"),
+      _m: all,
+      _l: m,
+      _i: i + 2
+    });
+  });
+
+  const det = [];
+  clean.forEach(c => c._m.forEach(x => det.push({
+    "BOM mode": c["BOM mode"],
+    "Latest for supplier": c._l.includes(x) ? "Yes" : "No",
+    Transmitted: fmtDate(x._d),
+    "Older than 10 yrs": x._old ? "YES" : "",
+    "Match type": x._t,
+    "Supplier match basis": x._sb || "",
+    Level: c.Level,
+    "F/N": c["F/N"],
+    "BOM Name": c.Name,
+    "IMDS ID / Version": x[I.id],
+    "IMDS Type": x[I.ty],
+    "Article Name": x[I.an],
+    Supplier: x[I.fr],
+    "Supplier Code": x[I.sc],
+    Status: x[I.st],
+    "Status Date": x[I.sd],
+    Weight: x[I.w]
+  })));
+
+  RES = { clean, removed, det, nonStd, total: BOM.length, modeLabel: hasDirectSupplierCol ? "Direct BOM (Supplier per row)" : (isPlmBom ? "PLM BOM" : "Standard BOM") };
+  view = "all";
+  draw();
+}
+
+function draw() {
+  const R = RES, c = R.clean, y = c.filter(x => x["IMDS match"] === "Yes").length;
+  const rows = c.filter(x => view === "all" || (view === "yes") === (x["IMDS match"] === "Yes"));
+  const K = [
+    ["BOM rows", R.total],
+    ["Spec rows removed", R.removed.length],
+    ["Not Standard removed", R.nonStd],
+    ["Rows evaluated", c.length],
+    ["Found in IMDS", y],
+    ["Not found", c.length - y],
+    ["Older than 10 yrs", c.filter(x => x["Age flag"]).length],
+    ["Other supplier only", c.filter(x => x["Other suppliers"]).length]
+  ];
+
+  $("out").innerHTML = `
+    <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <span>Detected Mode: <strong class="text-brand-700 dark:text-brand-400">${esc(R.modeLabel)}</strong></span>
+      <span>100% Local Processing &bull; Ready to Export</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+      ${K.map(k => `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold text-slate-900 dark:text-white">${k[1].toLocaleString()}</div><div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${k[0]}</div></div>`).join("")}
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2">
+        ${[["all", "All (" + c.length + ")"], ["yes", "Found (" + y + ")"], ["no", "Not found (" + (c.length - y) + ")"]].map(t => `<button onclick="view='${t[0]}';draw()" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition ${view === t[0] ? "bg-brand-600 text-white shadow-sm" : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"}">${t[1]}</button>`).join("")}
+      </div>
+      <button id="dl" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-2">
+        <span>Download Excel Result (.xlsx)</span>
+      </button>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            <tr>
+              <th class="px-3 py-3">Lvl</th>
+              <th class="px-3 py-3">F/N</th>
+              <th class="px-3 py-3">Qty</th>
+              <th class="px-3 py-3">Name</th>
+              <th class="px-3 py-3">Description</th>
+              <th class="px-3 py-3">Status</th>
+              <th class="px-3 py-3">Supplier : IMDS ID (Latest)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            ${rows.slice(0, 150).map(x => `
+              <tr class="${x["Age flag"] ? "bg-red-50/80 dark:bg-red-950/30" : "hover:bg-slate-50/60 dark:hover:bg-slate-800/40"}">
+                <td class="px-3 py-2.5 font-mono text-xs">${esc(x.Level)}</td>
+                <td class="px-3 py-2.5 text-xs">${esc(x["F/N"])}</td>
+                <td class="px-3 py-2.5 text-xs">${esc(x.Quantity)}</td>
+                <td class="px-3 py-2.5 font-medium">${esc(x.Name)}${x["Supplier match basis"] ? `<div class="text-[11px] text-brand-700 dark:text-brand-400 font-normal">${esc(x["Supplier match basis"])}</div>` : (x["Match type"] ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 font-normal">${esc(x["Match type"])}</div>` : "")}</td>
+                <td class="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">${esc(x.Description)}</td>
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${x["IMDS match"] === "Yes" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"}">${esc(x["IMDS status"])}</span>
+                  ${x["Age flag"] ? `<div class="text-[11px] text-red-600 dark:text-red-400 font-semibold mt-0.5">&gt; 10 yrs old</div>` : ""}
+                </td>
+                <td class="px-3 py-2.5 text-xs font-mono leading-relaxed">${esc(x["IMDS IDs (supplier : ID, latest submission)"] || (x["Other suppliers"] ? "Submitted by: " + x["Other suppliers"] : "-")).replace(/\n/g, "<br>")}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      ${rows.length > 150 ? `<div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">Showing first 150 of ${rows.length} rows. Download the Excel file for the full report.</div>` : ""}
+    </div>`;
+  $("dl").onclick = saveMod1;
+}
+
+function saveMod1() {
+  const strip = a => a.map(({ _m, _l, _i, ...r }) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, xlSafe(v)])));
+  const san = a => a.map(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, xlSafe(v)])));
+  const wb = XLSX.utils.book_new();
+  [
+    ["BOM cleaned and matched", strip(RES.clean)],
+    ["Supplier detail", san(RES.det)],
+    ["Removed spec rows", san(RES.removed)]
+  ].forEach(([n, d]) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(d.length ? d : [{}]), n));
+  XLSX.writeFile(wb, "BOM_IMDS_matched.xlsx");
+  showToast("Downloaded BOM_IMDS_matched.xlsx");
+}
+
+function loadDemoMod1(kind) {
+  if (kind === "direct") {
+    BOM = [
+      { "Part Number": "PN-7001", Description: "Forged Bracket", Quantity: "2", Supplier: "Jiangsu Longcheng Precision Forging Group; NSK Europe Ltd. [455]" },
+      { "Part Number": "PN-7002", Description: "Odlew Zaklad Gawel", Quantity: "1", Supplier: "Zaklad Gawel Sp. z o.o." },
+      { "Part Number": "PN-7003", Description: "Bearing Housing", Quantity: "1", Supplier: "Changzhou Longcheng Precision" }
+    ];
+    IM = [
+      { "Part/Item No.": "PN-7001", "ID / Version": "90011 / 1.0", "from comp. (Org Unit) [ID-No.]": "Jiangsu Longcheng Forging [8812]", "Supplier Code": "LC-01", Status: "Accepted", Type: "Component", "Article Name": "Forged Bracket", transmitted: "01/10/2024" },
+      { "Part/Item No.": "PN-7001", "ID / Version": "90011 / 2.0", "from comp. (Org Unit) [ID-No.]": "Jiangsu Longcheng Forging [8812]", "Supplier Code": "LC-01", Status: "Accepted", Type: "Component", "Article Name": "Forged Bracket", transmitted: "05/18/2025" },
+      { "Part/Item No.": "PN-7002", "ID / Version": "90012 / 1.0", "from comp. (Org Unit) [ID-No.]": "Zaklad Odlewniczy Gawel [4419]", "Supplier Code": "ZG-09", Status: "Accepted", Type: "Component", "Article Name": "Casting", transmitted: "09/12/2024" },
+      { "Part/Item No.": "PN-7003", "ID / Version": "90013 / 1.0", "from comp. (Org Unit) [ID-No.]": "Jiangsu Longcheng Precision Forging [8812]", "Supplier Code": "LC-01", Status: "Accepted", Type: "Component", "Article Name": "Bearing Housing", transmitted: "02/20/2025" }
+    ];
+    SUP = null;
+    $("n1").textContent = "Sample_Direct_BOM.xlsx (3 rows)";
+    $("n2").textContent = "Sample_Received_IMDS.xlsx (4 rows)";
+    $("n3").textContent = "Direct BOM mode active (supplier column in BOM)";
+  } else {
+    BOM = [
+      { Level: "0", "F/N": "ASM-001", Usage: "", Name: "A2721202", Description: "Front Sensor Assembly", Quantity: "1", Type: "Assembly" },
+      { Level: "1", "F/N": "0010", Usage: "Standard", Name: "SRC57477699K", Description: "Aluminum Housing", Quantity: "1", Type: "Part" },
+      { Level: "1", "F/N": "0020", Usage: "Standard", Name: "DRW_344255_002", Description: "EPDM Sealing Gasket", Quantity: "2", Type: "Part" },
+      { Level: "1", "F/N": "0030 - SPECIFICATION", Usage: "Standard", Name: "SPEC-9910", Description: "Drawing Spec Sheet", Quantity: "1", Type: "Doc" },
+      { Level: "1", "F/N": "0040", Usage: "Phantom", Name: "PH-8821", Description: "Internal Sub-kit", Quantity: "1", Type: "Phantom" }
+    ];
+    IM = [
+      { "Part/Item No.": "2721202", "ID / Version": "88412091 / 2.0", "from comp. (Org Unit) [ID-No.]": "Supplier Alpha [10293]", "Supplier Code": "SUP-101", Status: "Accepted", Type: "Component", "Article Name": "Sensor Module", transmitted: "03/15/2025" },
+      { "Part/Item No.": "57477699", "ID / Version": "44102938 / 1.1", "from comp. (Org Unit) [ID-No.]": "Supplier Beta [55412]", "Supplier Code": "SUP-204", Status: "Accepted", Type: "Component", "Article Name": "Die Cast Housing", transmitted: "06/10/2014" }
+    ];
+    SUP = null;
+    $("n1").textContent = "Sample_PLM_BOM.xlsx (5 rows)";
+    $("n2").textContent = "Sample_Received_IMDS.xlsx (2 rows)";
+    $("n3").textContent = "Not loaded (showing all suppliers)";
+  }
+  go();
+  showToast("Sample BOM & IMDS list loaded.");
+}
+
+// =========================================================================
+// MODULE 2: REGULATION CHECKLIST (RECOMMENDATIONS + APP CODES 71 & 72)
+// =========================================================================
+let RF = null, RL = null, BM = null, R2M = {}, H2 = [];
+const sqk = v => String(v || "").replace(/\s/g, "").toUpperCase();
+const R2F = [
+  ["cpn", "Customer part no.", /customer.*(part|no)/i],
+  ["scode", "Supplier code", /supplier.?code|vendor.?code/i],
+  ["cid", "Company ID / DUNS", /company.?id|duns|org.*id/i],
+  ["mds", "MDS ID", /mds.*id|id.*vers|^mds/i],
+  ["stdno", "Std. material no.", /(std|standard).*(mat|num|no)|material.?no/i],
+  ["rec", "Recyclate answer", /recyclate/i],
+  ["ppm", "Parts marking answer", /parts?.?marking/i],
+  ["bio", "Biocide answer", /biocid/i],
+  ["appcode", "Application code (71/72)", /appl.*code|application/i],
+  ["conf", "Confidential", /confiden|hidden/i],
+  ["wild", "Wildcard", /wildcard|joker/i],
+  ["norm", "Norm / standard", /norm|standard/i],
+  ["sym", "Symbol", /symbol/i],
+  ["cls", "Classification", /classif/i],
+  ["cas", "CAS", /cas/i],
+  ["sub", "Substance", /substance|subst/i],
+  ["pct", "Portion %", /portion|percent|%|share/i],
+  ["wt", "Weight (g)", /weight|mass/i],
+  ["mat", "Material", /^material|mat.*name/i],
+  ["comp", "Component", /component|^part|top/i],
+  ["msg", "Message", /message|warning|error/i],
+  ["typ", "Message type", /severity|msg.*type|^type$|level/i]
+];
+
+function initBuiltinRef() {
+  try {
+    const D = JSON.parse($("refdata").textContent);
+    const lu = {};
+    Object.keys(D.lu).forEach(k => { const o = D.lu[k]; o["CAS no."] = k; lu[k] = o; });
+    const ms = D.ms.map(r => {
+      let rx = null;
+      try { rx = new RegExp(r[2], "i"); } catch (x) {}
+      return { id: r[0], sev: r[1], rx, len: String(r[2]).length };
+    });
+    const cl = {};
+    Object.keys(D.cl).forEach(k => { cl[k] = { "Usable?": D.cl[k] }; });
+    RF = {
+      lu,
+      ms,
+      cl,
+      bd: D.bd,
+      v: D.v,
+      appVersion: D.appVersion || "v2.1",
+      committeeIds: new Set((D.committeeIds || ["423", "18986", "313"]).map(String)),
+      appCodes: D.appCodes || {
+        "71": { code: "71", requiresRecyclate: false },
+        "72": { code: "72", requiresRecyclate: true }
+      }
+    };
+
+    try {
+      const savedRef = JSON.parse(localStorage.getItem(CUSTOM_REF_KEY) || "null");
+      if (savedRef && savedRef.lu) {
+        Object.assign(RF.lu, savedRef.lu);
+        if (savedRef.v) RF.v = savedRef.v;
+        if (savedRef.appVersion) RF.appVersion = savedRef.appVersion;
+        if (savedRef.appCodes) RF.appCodes = Object.assign({}, RF.appCodes, savedRef.appCodes);
+      }
+    } catch (e) {}
+
+    if ($("appVersionBadge")) $("appVersionBadge").textContent = RF.appVersion;
+  } catch (e) {}
+}
+initBuiltinRef();
+
+async function syncRemoteRegulations() {
+  if (!/^https?:/.test(window.location.protocol)) return;
+  try {
+    const res = await fetch("./regulations.json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (remote && remote.lu && RF) {
+      Object.assign(RF.lu, remote.lu);
+      if (remote.v) RF.v = remote.v;
+      if (remote.appVersion) RF.appVersion = remote.appVersion;
+      if (remote.appCodes) RF.appCodes = Object.assign({}, RF.appCodes, remote.appCodes);
+      try {
+        localStorage.setItem(CUSTOM_REF_KEY, JSON.stringify({
+          lu: RF.lu,
+          v: RF.v,
+          appVersion: RF.appVersion,
+          appCodes: RF.appCodes
+        }));
+      } catch (e) {}
+      if ($("appVersionBadge")) $("appVersionBadge").textContent = RF.appVersion;
+      r2go();
+    }
+  } catch (e) {}
+}
+
+syncRemoteRegulations();
+
+function exportRegulationsJson() {
+  if (!RF || !isAdminSession()) return;
+  const payload = {
+    appVersion: RF.appVersion || "v2.1",
+    v: new Date().toLocaleDateString("en-CA") + " (v2.1)",
+    committeeIds: [...(RF.committeeIds || ["423", "18986", "313"])],
+    appCodes: RF.appCodes,
+    lu: RF.lu
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "regulations.json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  showToast("Exported regulations.json for Netlify upload.");
+}
+
+const r2refEl = $("r2ref");
+if (r2refEl) {
+  r2refEl.onchange = e => {
+    if (!isAdminSession()) return;
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const wb = XLSX.read(r.result, { type: "array" });
+        const sj = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: "", raw: false }) : [];
+        const luRows = sj("CAS lookup");
+        if (!luRows.length) throw new Error("Sheet 'CAS lookup' not found");
+        const lu = {};
+        luRows.forEach(row => { const c = String(row["CAS no."] || "").trim(); if (c) lu[c] = row; });
+        const ms = sj("IMDS messages").map(row => {
+          const p = String(row["Match pattern (regex, {0} = any text)"] || "");
+          let rx = null;
+          try { rx = new RegExp(p, "i"); } catch (x) {}
+          return { id: row["Msg ID"], sev: row["Base severity"], rx, len: p.length };
+        });
+        const cl = {};
+        sj("IMDS classifications").forEach(row => { if (row["ID"]) cl[String(row["ID"]).trim()] = row; });
+        const bd = sj("IMDS weight bands").map(row => [
+          parseFloat(row["From (g, incl.)"]) || 0,
+          row["To (g, excl.)"] !== "" ? parseFloat(row["To (g, excl.)"]) : 1e18,
+          parseFloat(String(row["Max deviation"]).replace("%", "")) / 100
+        ]);
+        const appCodes = Object.assign({}, RF.appCodes);
+        sj("Application codes").forEach(row => {
+          const code = String(row["Code"] || row["Application code"] || "").trim();
+          if (code) {
+            appCodes[code] = {
+              code,
+              requiresRecyclate: /^(y|yes|true|1)$/i.test(String(row["Recyclate required"] || row["Requires recyclate"] || ""))
+            };
+          }
+        });
+        RF = {
+          lu,
+          ms: ms.length ? ms : RF.ms,
+          cl: Object.keys(cl).length ? cl : RF.cl,
+          bd: bd.length ? bd : RF.bd,
+          committeeIds: RF.committeeIds,
+          appCodes,
+          v: `${f.name} (${new Date().toLocaleDateString("en-CA")})`,
+          appVersion: RF.appVersion
+        };
+        try {
+          localStorage.setItem(CUSTOM_REF_KEY, JSON.stringify({ lu: RF.lu, v: RF.v, appVersion: RF.appVersion, appCodes: RF.appCodes }));
+        } catch (e) {}
+        showToast("Admin regulation workbook loaded.");
+        r2go();
+      } catch (err) {
+        showToast("Could not load reference workbook: " + err.message);
+      }
+    };
+    r.readAsArrayBuffer(f);
+  };
+}
+
+async function parsePdfReport(file) {
+  if (!window.pdfjsLib) throw new Error("PDF reader library not loaded");
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const lines = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const byY = new Map();
+    tc.items.forEach(it => {
+      if (!it.str || !it.str.trim()) return;
+      const y = Math.round(it.transform[5] / 3) * 3;
+      if (!byY.has(y)) byY.set(y, []);
+      byY.get(y).push({ x: it.transform[4], s: it.str.trim() });
+    });
+    [...byY.entries()]
+      .sort((a, b) => b[0] - a[0])
+      .forEach(([, arr]) => {
+        arr.sort((a, b) => a.x - b.x);
+        lines.push(arr.map(z => z.s).join(" "));
+      });
+  }
+
+  let mdsId = "", comp = "PDF Report Item", mat = "Extracted Material", cls = "", wt = "", cpn = "", scode = "", cid = "", appcode = "";
+  const rows = [];
+
+  lines.forEach(line => {
+    const mdsMatch = line.match(/\b(\d{5,9}\s*\/\s*\d+(?:\.\d+)?)\b/);
+    if (mdsMatch) mdsId = mdsMatch[1].replace(/\s+/g, " ");
+    const cpnMatch = line.match(/(?:customer\s*part\s*(?:no\.?|number)?|part\s*no\.?)\s*[:\-]?\s*([A-Z0-9._-]{3,})/i);
+    if (cpnMatch) cpn = cpnMatch[1];
+    const scMatch = line.match(/supplier\s*code\s*[:\-]?\s*([A-Z0-9._-]{2,})/i);
+    if (scMatch) scode = scMatch[1];
+    const cidMatch = line.match(/(?:company\s*id|org\s*unit|id-no\.?)\s*[:\-]?\s*\[?(\d{3,10})\]?/i);
+    if (cidMatch) cid = cidMatch[1];
+    const appMatch = line.match(/(?:application\s*code|app\.?\s*code)\s*[:\-]?\s*(\d{1,4})/i);
+    if (appMatch) appcode = appMatch[1];
+    const compMatch = line.match(/(?:component|module|assembly)\s*[:\-]\s*(.+)/i);
+    if (compMatch) comp = compMatch[1].slice(0, 80).trim();
+    const matMatch = line.match(/(?:material|article)\s*[:\-]\s*(.+)/i);
+    if (matMatch) mat = matMatch[1].slice(0, 80).trim();
+    const clsMatch = line.match(/\b([1-9](?:\.[1-5])?(?:\.[a-z])?)\s+(?:thermoplastics|elastomers|metals|cast|wrought|polymers|components?)\b/i);
+    if (clsMatch) cls = clsMatch[0];
+    const wtMatch = line.match(/(?:weight|mass)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*g\b/i);
+    if (wtMatch) wt = wtMatch[1];
+
+    const casMatches = [...line.matchAll(/\b(\d{2,7}-\d{2}-\d)\b/g)].map(x => x[1]);
+    const pctMatch = line.match(/(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)\s*%/);
+    const isMsg = /\b(error|warning|invalid|missing|exceed|must not|cannot be used|10 years)\b/i.test(line);
+
+    if (casMatches.length || isMsg) {
+      if (casMatches.length) {
+        casMatches.forEach(cas => {
+          rows.push({
+            "MDS ID": mdsId, "Component": comp, "Customer part number": cpn, "Supplier code": scode,
+            "Company ID": cid, "Material": mat, "Classification": cls, "Weight (g)": wt,
+            "Substance": line.replace(cas, "").trim().slice(0, 90), "CAS": cas,
+            "Portion %": pctMatch ? pctMatch[1] : "", "Application code": appcode,
+            "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "",
+            "Parts marking answer": "", "Confidential": /confidential/i.test(line) ? "Yes" : "",
+            "Wildcard": /wildcard/i.test(line) ? "Yes" : "", "Biocide answer": "",
+            "Message": isMsg ? line : "", "Message type": /error/i.test(line) ? "ERROR" : (isMsg ? "WARNING" : "")
+          });
+        });
+      } else if (isMsg) {
+        rows.push({
+          "MDS ID": mdsId, "Component": comp, "Customer part number": cpn, "Supplier code": scode,
+          "Company ID": cid, "Material": mat, "Classification": cls, "Weight (g)": wt,
+          "Substance": "", "CAS": "", "Portion %": "", "Application code": appcode,
+          "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "",
+          "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "",
+          "Message": line, "Message type": /error/i.test(line) ? "ERROR" : "WARNING"
+        });
+      }
+    }
+  });
+
+  if (!rows.length && lines.length) {
+    rows.push({
+      "MDS ID": mdsId, "Component": comp, "Customer part number": cpn, "Supplier code": scode,
+      "Company ID": cid, "Material": mat, "Classification": cls, "Weight (g)": wt,
+      "Substance": "", "CAS": "", "Portion %": "", "Application code": appcode,
+      "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "",
+      "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "",
+      "Message": lines.slice(0, 3).join(" | "), "Message type": "WARNING"
+    });
+  }
+  return rows;
+}
+
+$("r2b").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $("r2n2").textContent = "Reading " + f.name + "...";
+  try {
+    if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") {
+      const rows = await parsePdfReport(f);
+      RL = { rows, mrows: [], msName: "" };
+      setupMapping(rows);
+      $("r2n2").textContent = `${f.name} (PDF parsed: ${rows.length} record${rows.length === 1 ? "" : "s"})`;
+      r2go();
+      return;
+    }
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(buf, { type: "array" });
+    const sj = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: "", raw: false }) : [];
+    const rows = sj(wb.SheetNames[0]);
+    const msheets = wb.SheetNames.filter((n, i) => i > 0 && /error|warn|messag/i.test(n));
+    RL = { rows, mrows: msheets.flatMap(n => sj(n)), msName: msheets.join(", ") };
+    setupMapping(rows);
+    $("r2n2").textContent = `${f.name} (${rows.length.toLocaleString()} rows${RL.msName ? ", messages: " + RL.msName : ""})`;
+    r2go();
+  } catch (err) {
+    $("r2n2").textContent = "Could not read " + f.name;
+    showToast("Error reading creation report: " + err.message);
+  }
+};
+
+$("r2c").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  readSpreadsheet(f, rows => { BM = rows; r2go(); }, "r2n3");
+};
+
+function setupMapping(rows) {
+  H2 = Object.keys(rows[0] || {});
+  R2M = {};
+  const used = new Set();
+  R2F.forEach(([k, , re]) => {
+    const i = H2.findIndex((x, j) => !used.has(j) && re.test(x));
+    R2M[k] = i >= 0 ? H2[i] : "";
+    if (i >= 0) used.add(i);
+  });
+  $("mapDetails").classList.remove("hidden");
+  $("r2m").innerHTML = R2F.map(([k, l]) => `
+    <div>
+      <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">${esc(l)}</label>
+      <select onchange="R2M['${k}']=H2[+this.value]||'';r2go()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        <option value="-1">(none)</option>
+        ${H2.map((h, i) => `<option value="${i}" ${R2M[k] === h ? "selected" : ""}>${esc(h)}</option>`).join("")}
+      </select>
+    </div>`).join("");
+}
+
+function r2go() {
+  if (!RL) return;
+  const M = R2M, g = (r, k) => M[k] ? String(r[M[k]] ?? "").trim() : "";
+  const num = v => { const a = String(v).replace(/,/g, ".").match(/\d+(?:\.\d+)?/g); return a ? Math.max(...a.map(Number)) : null; };
+  const rng = v => { const a = String(v).replace(/,/g, ".").match(/\d+(?:\.\d+)?/g); return a && a.length ? [+a[0], +a[a.length - 1]] : null; };
+  const maxLim = row => {
+    const lims = [];
+    ["RoHS limit", "ELV limit"].forEach(k => { const m = String(row[k] || "").match(/^\s*(\d+(?:\.\d+)?)\s*%/); if (m) lims.push(+m[1]); });
+    const mPf = String(row["PFAS"] || "").match(/^\s*(\d+(?:\.\d+)?)\s*mg\/kg/);
+    if (mPf) lims.push(+mPf[1] / 10000);
+    const mBt = [...String(row["Battery limit"] || "").matchAll(/max\s+(\d+(?:\.\d+)?)\s*%/gi)];
+    mBt.forEach(m => lims.push(+m[1]));
+    return lims.length ? Math.min(...lims) : null;
+  };
+  const yn = v => /^(y|yes|ja|true|1)$/i.test(v) ? "Y" : /^(n|no|nein|false|0)$/i.test(v) ? "N" : "";
+  const clsid = s => { const m = String(s).match(/\d+(?:\.\d+)*(?:\.[a-z])?/i); return m ? m[0] : ""; };
+
+  const FD = [], add = (sev, id, where, d) => FD.push({ sev, id, where, d });
+  const LU = RF ? RF.lu : {};
+  const commSet = RF && RF.committeeIds ? RF.committeeIds : new Set(["423", "18986", "313"]);
+  const appCodesCfg = RF && RF.appCodes ? RF.appCodes : { "71": { code: "71", requiresRecyclate: false }, "72": { code: "72", requiresRecyclate: true } };
+
+  const MK = ["cls", "wt", "rec", "norm", "stdno", "sym", "appcode"], mats = new Map(), comps = new Map();
+  let cur = {};
+
+  RL.rows.forEach(r => {
+    const c = g(r, "comp"), m = g(r, "mat"), id = g(r, "mds");
+    if (id) cur.mds = id;
+    if (c && c !== cur.comp) { cur.comp = c; cur.mat = ""; cur.ppm = ""; }
+    if (m && m !== cur.mat) { cur.mat = m; MK.forEach(k => cur[k] = g(r, k)); }
+    else MK.forEach(k => { const v = g(r, k); if (v) cur[k] = v; });
+    if (g(r, "ppm")) cur.ppm = g(r, "ppm");
+
+    const ck = (cur.mds || "") + "|" + (cur.comp || ""), mk = ck + "|" + (cur.mat || "");
+    if (!comps.has(ck)) comps.set(ck, { mds: cur.mds, comp: cur.comp, ppm: "", cpn: "", scode: "", cid: "", mats: [] });
+    if (cur.ppm) comps.get(ck).ppm = cur.ppm;
+    ["cpn", "scode", "cid"].forEach(k => { const v = g(r, k), c0 = comps.get(ck); if (v && !c0[k]) c0[k] = v; });
+
+    if (!mats.has(mk)) {
+      const o = { mds: cur.mds, comp: cur.comp, mat: cur.mat, cid: cur.cid || comps.get(ck).cid || "", subs: [] };
+      MK.forEach(k => o[k] = cur[k]);
+      mats.set(mk, o);
+      comps.get(ck).mats.push(o);
+    }
+    const o = mats.get(mk);
+    MK.forEach(k => { if (cur[k]) o[k] = cur[k]; });
+    if (cur.cid) o.cid = cur.cid;
+    o.subs.push({ name: g(r, "sub"), cas: g(r, "cas"), pct: g(r, "pct"), conf: g(r, "conf"), wild: g(r, "wild"), bio: g(r, "bio"), appcode: g(r, "appcode") || cur.appcode || "" });
+  });
+
+  mats.forEach(o => {
+    const w = num(o.wt), id = clsid(o.cls), top = parseInt(id) || 0, wh = `${o.mds || ""} / ${o.comp || ""} / ${o.mat || ""}`;
+    const supIdMatch = (String(o.cid || "").match(/\d+/) || [String(o.cid || "").trim()])[0];
+    const isCommittee = commSet.has(supIdMatch) || /\b(imds-?committee|ili\s*metals|stahl\s*und\s*eisen)\b/i.test(`${o.comp || ""} ${o.mat || ""}`);
+
+    // 1. Material classification (IMDS recommendations; exempt for committee IDs 423, 18986, 313)
+    if (M.cls && !isCommittee) {
+      const cl = RF && RF.cl[id];
+      if (!o.cls) add("ERROR", "R001 4.4.2.G", wh, "No classification specified");
+      else if (cl && cl["Usable?"] === "No") add("ERROR", "R001 4.4.2.G", wh, `Classification ${id} is not usable per IMDS recommendations`);
+    }
+
+    // 2. Standard material number mandatory for class 1-4 (exempt for committee materials)
+    if (top >= 1 && top <= 4 && !isCommittee && !o.stdno) {
+      add("ERROR", "CL-03", wh, `Standard material number mandatory for classification ${id} (non-committee material)`);
+    }
+
+    // 3. Symbol check per IMDS recommendations
+    if ((top === 5 || top === 6) && !o.sym) {
+      add("ERROR", "CL-04", wh, `Material symbol missing per IMDS recommendations (class ${id})`);
+    }
+
+    // 4. Norms & standards check
+    if (top >= 1 && top <= 5 && !o.norm) {
+      add("ERROR", "CL-02", wh, `Norm / standard missing for classification ${id}`);
+    }
+
+    // 6. Recyclate check (for weight > 5g or when Application Code 72 is used)
+    const recAns = yn(o.rec || "");
+    if (w > 5 && !recAns) {
+      add("ERROR", "CL-01", wh, `Recyclate question not answered Yes or No (${w} g)`);
+    }
+
+    // 7. Application codes 71 & 72 (and recyclate mandatory for 72)
+    const codesFound = new Set();
+    if (o.appcode) {
+      String(o.appcode).split(/[,;/|\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => codesFound.add(x));
+    }
+    o.subs.forEach(s => {
+      if (s.appcode) {
+        String(s.appcode).split(/[,;/|\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => codesFound.add(x));
+      }
+    });
+    codesFound.forEach(code => {
+      const cfg = appCodesCfg[code];
+      if (cfg) {
+        if (cfg.requiresRecyclate && !recAns) {
+          add("ERROR", "APP-72", wh, `Application code ${code} requires Recyclate question (Yes/No) to be answered`);
+        } else {
+          add("INFO", "APP-" + code, wh, `Application code ${code} checked${cfg.requiresRecyclate ? " (recyclate answered: " + recAns + ")" : ""}`);
+        }
+      }
+    });
+
+    // Substance & basic portion checks
+    const rs = o.subs.filter(s => s.pct).map(s => rng(s.pct)).filter(Boolean);
+    if (rs.length) {
+      const mid = rs.reduce((t, x) => t + (x[0] + x[1]) / 2, 0);
+      if (Math.abs(mid - 100) > 0.1) add("ERROR", "R001 4.5.1.C", wh, `Substances add up to ${Math.round(mid * 100) / 100}% (must be 100%)`);
+      rs.forEach(x => {
+        if (x[1] > x[0]) {
+          const L = x[0] <= 7.5 ? 3 : x[0] <= 20 ? 5 : 10;
+          if (x[1] - x[0] > L) add("ERROR", "R001 4.5.4.B", wh, `Portion range ${x[0]}-${x[1]} is wider than ${L} points`);
+        }
+      });
+    }
+
+    let hid = 0;
+    o.subs.forEach(s => {
+      const pr = rng(s.pct), pMax = pr ? pr[1] : 0;
+      const H = yn(s.conf) === "Y", W = yn(s.wild) === "Y", row = LU[s.cas];
+      if (H || W) hid += pMax;
+      if (H) {
+        const bad = row && (/^(Banned|Restricted|Declarable)/.test(row["Highest category"]) || row["REACH Candidate (SVHC)"]);
+        add(bad ? "ERROR" : "INFO", "CL-05", wh, `Hidden substance ${s.name || ""} ${s.cas ? "(" + s.cas + ")" : "(no CAS shown)"}${bad ? " is declarable, prohibited or SVHC" : " listed for review"}`);
+      }
+      if (row) {
+        const cat = row["Highest category"] || "", sev = /^Banned/.test(cat) ? "ERROR" : /^Restricted/.test(cat) ? "WARNING" : "INFO";
+        const ls = Object.keys(row)
+          .filter(k => !["CAS no.", "Substance name", "Highest category", "Track as biocide (CL-07)"].includes(k) && row[k])
+          .map(k => `${k}: ${row[k]}`)
+          .join("; ");
+        add(sev, "REG", wh, `${s.name || row["Substance name"]} (${s.cas}): ${cat}. ${ls}`);
+        const L = maxLim(row);
+        if (L !== null && pMax > L) add("WARNING", "REG", wh, `Portion ${pMax}% is above the regulatory threshold ${L}% (check exemptions and application code)`);
+        if (row["Track as biocide (CL-07)"] === "Yes") {
+          const a = yn(s.bio);
+          if (a === "") add("ERROR", "CL-07", wh, `Biocide substance ${s.name || ""}: answer not given (open)`);
+          else if (a === "Y") add("WARNING", "CL-07", wh, `Biocide substance ${s.name || ""}: added for biocidal property = Yes (tracked)`);
+        }
+      }
+    });
+    if (hid > 10) add("ERROR", "CL-06", wh, `Hidden plus wildcard substances total ${hid}% (above 10%)`);
+    else if (hid === 10) add("WARNING", "CL-06", wh, "Hidden plus wildcard substances total exactly 10%");
+  });
+
+  // 5. Polymeric part marking & customer requirement verification
+  const P = getSelectedCustomer();
+  let custCheckedCount = 0;
+  let custIssueCount = 0;
+  comps.forEach(c => {
+    let pl = 0, ru = 0;
+    c.mats.forEach(o => {
+      const id = clsid(o.cls), w = num(o.wt) || 0;
+      if (/^5\.(1|4|5)(\.|$)/.test(id)) pl += w;
+      else if (/^5\.(2|3)(\.|$)/.test(id)) ru += w;
+    });
+    c.w = c.mats.reduce((t, o) => t + (num(o.wt) || 0), 0);
+    const wh = `${c.mds || ""} / ${c.comp || ""}`;
+    if ((pl > 100 || ru > 200) && yn(c.ppm) !== "Y") {
+      add("ERROR", "CL-08", wh, `Polymeric parts marking ${yn(c.ppm) === "N" ? "answered No" : "not answered"}; plastics ${pl} g (limit 100), rubbers ${ru} g (limit 200)`);
+    }
+    if (/^(semi-)?component_?\d+$/i.test(c.comp || "")) add("ERROR", "R001 4.2.1.B", wh, "Default name must be replaced");
+    if (M.wt && c.w <= 0) add("ERROR", "R001 4.2.2.A", wh, "Component weight missing or zero");
+
+    if (P) {
+      custCheckedCount++;
+      let ok = true;
+      if (P.rx && M.cpn) {
+        try {
+          if (!new RegExp("^(?:" + P.rx + ")$").test(c.cpn || "")) {
+            add("ERROR", "CUST", wh, `Customer part number '${c.cpn || ""}' does not match ${P.name} format (${P.rx})`);
+            ok = false;
+          }
+        } catch (e) {
+          add("WARNING", "CUST", P.name, "Invalid customer part number pattern: " + e.message);
+          ok = false;
+        }
+      }
+      if (P.sc && M.scode && c.scode !== P.sc) {
+        add("ERROR", "CUST", wh, `Supplier code '${c.scode || ""}' differs from expected '${P.sc}'`);
+        ok = false;
+      }
+      if (P.id && M.cid && c.cid !== P.id) {
+        add("ERROR", "CUST", wh, `Company ID '${c.cid || ""}' differs from expected '${P.id}'`);
+        ok = false;
+      }
+      if (!ok) custIssueCount++;
+    }
+  });
+  if (P) {
+    [["cpn", "customer part number"], ["scode", "supplier code"], ["cid", "company ID"]].forEach(([k, t]) => {
+      if (!M[k]) add("WARNING", "CUST", P.name, `No column mapped for ${t}: check skipped`);
+    });
+    if (custCheckedCount > 0 && custIssueCount === 0) {
+      add("INFO", "CUST-OK", P.name, `All ${custCheckedCount} component(s) match ${P.name} customer data in the IMDS report.`);
+    }
+  }
+
+  if (BM && BM.length) {
+    const hk = Object.keys(BM[0] || {}), lv = hk.find(x => x.trim() === "Level"), fnc = hk.find(x => x.trim() === "F/N"), us = hk.find(x => x.trim() === "Usage"), nm = hk.find(x => x.trim() === "Name") || hk.find(x => /^name|part/i.test(x)), wc = hk.find(x => /weight|mass/i.test(x));
+    const ix = new Map(), na = new Map(), co = new Map(), putM = (m, k, v) => { if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+    comps.forEach(c => [sqk(c.comp), sqk(c.cpn)].forEach(k => { if (k) { putM(ix, k, c); putM(na, noA(k), c); putM(co, core(k), c); } }));
+    const used = new Set();
+    BM.forEach(r => {
+      if (/specification/i.test(String(r[fnc] || ""))) return;
+      if (!(String(r[lv]).trim() === "0" || String(r[us] || "").trim().toLowerCase() === "standard") || !r[nm]) return;
+      const k = sqk(r[nm]);
+      const matched = ix.get(k) || na.get(noA(k)) || co.get(core(k)) || [];
+      if (!matched.length) { add("ERROR", "BOM", String(r[nm]), "BOM part not found in the creation"); return; }
+      const bw = wc ? num(r[wc]) : null;
+      matched.forEach(c => {
+        used.add(c);
+        if (bw && c.w > 0 && RF) {
+          const b = RF.bd.find(x => bw >= x[0] && bw < x[1]), dev = Math.abs(c.w - bw) / bw;
+          if (b && dev > b[2]) add("ERROR", "BOM", String(r[nm]), `Weight ${c.w} g vs BOM ${bw} g: deviation ${(dev * 100).toFixed(1)}%, allowed ${b[2] * 100}%`);
+        }
+      });
+    });
+    comps.forEach(c => { if (!used.has(c)) add("WARNING", "BOM", c.comp, "Creation component not found in the BOM"); });
+  }
+
+  const msgs = [];
+  RL.rows.forEach(r => { const t = g(r, "msg"); if (t) msgs.push({ t, ty: g(r, "typ"), w: g(r, "comp") || g(r, "mds") }); });
+  if (RL.mrows.length) {
+    const h = Object.keys(RL.mrows[0]), tc = h.find(x => /message|text|descr/i.test(x)), yc = h.find(x => /type|sever/i.test(x)), wc = h.find(x => /node|component|material|mds|id/i.test(x));
+    RL.mrows.forEach(r => { if (tc && String(r[tc]).trim()) msgs.push({ t: String(r[tc]).trim(), ty: yc ? String(r[yc]) : "", w: wc ? String(r[wc]) : "" }); });
+  }
+
+  let unk = 0;
+  const TR = [], todayStr = new Date().toLocaleDateString("en-CA");
+  msgs.forEach(m => {
+    let b = null;
+    (RF ? RF.ms : []).forEach(c => { if (c.rx && c.rx.test(m.t) && (!b || c.len > b.len)) b = c; });
+    const sev = /error/i.test(m.ty) ? "ERROR" : /warn/i.test(m.ty) ? "WARNING" : (b && b.sev) || "WARNING";
+    if (!b) unk++;
+    add(sev, "CL-09", m.w, m.t + (b ? "" : (RF ? " (not in the catalogue)" : "")));
+    TR.push({
+      "Run date": todayStr, "MDS ID / version": "", "Node (path)": m.w, Category: "",
+      Message: m.t, Type: sev, "Msg ID (from catalogue)": b ? b.id : "unknown",
+      "Source (IMDS report or own check)": "IMDS report", "First seen": todayStr,
+      Status: "Open", Owner: "", "Fix applied": "", "Fixed date": "", Comment: ""
+    });
+  });
+
+  const ord = { ERROR: 0, WARNING: 1, INFO: 2 };
+  FD.sort((a, b) => ord[a.sev] - ord[b.sev]);
+  window.R2 = { FD, TR };
+  const n = s => FD.filter(x => x.sev === s).length;
+
+  $("r2o").innerHTML = `
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold text-red-600 dark:text-red-400">${n("ERROR")}</div><div class="text-xs text-slate-500 mt-0.5">Errors</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold text-amber-600 dark:text-amber-400">${n("WARNING")}</div><div class="text-xs text-slate-500 mt-0.5">Warnings</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold text-slate-700 dark:text-slate-300">${n("INFO")}</div><div class="text-xs text-slate-500 mt-0.5">Info / Verified</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold">${unk}</div><div class="text-xs text-slate-500 mt-0.5">Unknown messages</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold">${comps.size}</div><div class="text-xs text-slate-500 mt-0.5">Components</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold">${mats.size}</div><div class="text-xs text-slate-500 mt-0.5">Materials</div></div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 px-4 py-3">
+      <span class="text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-200">
+        Checklist complete (${FD.length} item${FD.length === 1 ? "" : "s"} evaluated) — ready to download.
+      </span>
+      <button id="r2d" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+        Download Checklist Report (.xlsx)
+      </button>
+    </div>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+            <tr>
+              <th class="px-3 py-3">Severity</th>
+              <th class="px-3 py-3">Rule / Check</th>
+              <th class="px-3 py-3">Node / Location</th>
+              <th class="px-3 py-3">Finding Detail</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+            ${FD.slice(0, 200).map(x => `
+              <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${x.sev === "ERROR" ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300" : x.sev === "WARNING" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"}">${x.sev}</span>
+                </td>
+                <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap">${esc(x.id)}</td>
+                <td class="px-3 py-2.5 text-xs font-medium">${esc(x.where)}</td>
+                <td class="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">${esc(x.d)}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      ${FD.length > 200 ? `<div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">Showing first 200 of ${FD.length} findings. Download the Excel workbook for all findings.</div>` : ""}
+    </div>`;
+
+  $("r2d").onclick = () => {
+    const san = a => a.map(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, xlSafe(v)])));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(san(FD.map(x => ({ Severity: x.sev, Check: x.id, Where: x.where, Detail: x.d })))), "Findings");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(san(TR.length ? TR : [{}])), "Message tracker");
+    XLSX.writeFile(wb, "Regulation_check_result.xlsx");
+    showToast("Downloaded Regulation_check_result.xlsx");
+  };
+}
+
+function loadDemoMod2() {
+  const rows = [
+    { "MDS ID": "991024 / 1.0", Component: "Housing", "Customer part number": "A123", "Supplier code": "999", "Company ID": "1045", Material: "PA66-GF30", Classification: "5.1.a filled Thermoplastics", "Weight (g)": "120", Substance: "Polyamide", CAS: "32131-17-2", "Portion %": "70", "Application code": "72", "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "", "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "", "Message": "" },
+    { "MDS ID": "", Component: "", "Customer part number": "", "Supplier code": "", "Company ID": "", Material: "", Classification: "", "Weight (g)": "", Substance: "Hidden filler", CAS: "", "Portion %": "12", "Application code": "71", "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "", "Parts marking answer": "", "Confidential": "Yes", "Wildcard": "", "Biocide answer": "", "Message": "" },
+    { "MDS ID": "", Component: "", "Customer part number": "", "Supplier code": "", "Company ID": "423", Material: "Steel grade", Classification: "1.1 Steel", "Weight (g)": "50", Substance: "Iron", CAS: "7439-89-6", "Portion %": "18", "Application code": "", "Recyclate answer": "Yes", "Norm": "EN 10025", "Std material number": "", "Symbol": "", "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "", "Message": "" }
+  ];
+  RL = { rows, mrows: [], msName: "" };
+  setupMapping(rows);
+  $("r2n2").textContent = "Sample_IMDS_Creation_Report.xlsx (3 rows)";
+  r2go();
+  showToast("Sample IMDS creation report audited.");
+}
+
+// =========================================================================
+// MODULE 3: CUSTOMER REQUIREMENTS
+// =========================================================================
+function getCustomers() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CUST_KEY) || "null");
+    if (Array.isArray(raw)) return raw;
+  } catch (e) {}
+  return [];
+}
+function saveCustomers(list) {
+  try { localStorage.setItem(CUST_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function getSelectedCustomer() {
+  const sel = $("r2custSelect");
+  if (!sel || !sel.value) return null;
+  const list = getCustomers();
+  return list.find(c => c.name === sel.value) || null;
+}
+function syncCustomerDropdown() {
+  const sel = $("r2custSelect");
+  if (!sel) return;
+  const prev = sel.value;
+  const list = getCustomers();
+  sel.innerHTML = `<option value="">No customer requirement selected</option>` +
+    list.map(c => `<option value="${esc(c.name)}" ${c.name === prev ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+}
+function renderCustomers() {
+  syncCustomerDropdown();
+  const list = getCustomers();
+  const body = $("custTableBody");
+  if (!list.length) {
+    body.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-500">No customer requirements saved yet. Add one above.</td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map((c, idx) => `
+    <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+      <td class="px-4 py-3 font-semibold">${esc(c.name)}</td>
+      <td class="px-4 py-3 font-mono text-xs">${esc(c.sc || "-")}</td>
+      <td class="px-4 py-3 font-mono text-xs">${esc(c.id || "-")}</td>
+      <td class="px-4 py-3 font-mono text-xs">${esc(c.rx || "-")}</td>
+      <td class="px-4 py-3 text-right">
+        <button type="button" onclick="deleteCustomer(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition">
+          Delete
+        </button>
+      </td>
+    </tr>`).join("");
+}
+function deleteCustomer(idx) {
+  const list = getCustomers();
+  list.splice(idx, 1);
+  saveCustomers(list);
+  renderCustomers();
+  r2go();
+  showToast("Customer requirement removed.");
+}
+$("custForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("cu_n").value.trim();
+  const sc = $("cu_s").value.trim();
+  const id = $("cu_i").value.trim();
+  const rx = $("cu_p").value.trim();
+  const errEl = $("cu_err");
+  if (!name) return;
+  if (rx) {
+    try { new RegExp("^(?:" + rx + ")$"); } catch (err) {
+      errEl.textContent = "Invalid regular expression: " + err.message;
+      errEl.classList.remove("hidden");
+      return;
+    }
+  }
+  errEl.classList.add("hidden");
+  const list = getCustomers();
+  const existingIdx = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+  const entry = { name, sc, id, rx };
+  if (existingIdx >= 0) list[existingIdx] = entry;
+  else list.push(entry);
+  saveCustomers(list);
+  $("custForm").reset();
+  renderCustomers();
+  r2go();
+  showToast(`Saved customer requirement: ${name}`);
+});
+
+syncCustomerDropdown();
+applyRolePermissions();
+updateAuthUI();
+</script>
+</body>
+</html>
