@@ -1,9 +1,9 @@
 {
-  "appVersion": "v2.1",
-  "v": "2026-12-04 (v2.1)",
+  "appVersion": "v2.0",
+  "v": "2026-12-07 (v2.0)",
   "committeeIds": ["423", "18986", "313"],
   "appCodes": {
-    "71": {"code": "71", "requiresRecyclate": false, "note": "Application Code 71 verified"},
+    "71": {"code": "71", "requiresRecyclate": false, "note": "Application Code 71"},
     "72": {"code": "72", "requiresRecyclate": true, "note": "Application Code 72 requires recyclate question answered"}
   },
   "lu": {

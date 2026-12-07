@@ -63,7 +63,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">BOM &amp; Material Compliance Suite</h1>
-            <span id="appVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">v2.1</span>
+            <span id="appVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">v2.0</span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">BOM Analysis, Regulation Checklist &amp; Customer Requirements</p>
         </div>
@@ -153,7 +153,7 @@
             </li>
             <li class="flex items-start gap-2.5">
               <span class="font-bold text-emerald-300">&#10003;</span>
-              <span><strong>IMDS Recommendation Checklist:</strong> Classification, std. mat. no., symbol, norms, marking, recyclate &amp; app codes 71/72</span>
+              <span><strong>Clean One-Row-Per-Part Checklist:</strong> Node type (Component / Semi-Component / Material / Substance), material-only classification, and concise findings</span>
             </li>
           </ul>
         </div>
@@ -261,8 +261,8 @@
         <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-700">
           <li>&#10003; Single-User Account &amp; Mandatory Registered Mobile OTP Every Login</li>
           <li>&#10003; PLM &amp; Direct BOM Analysis with Multi-Supplier &amp; Shared-Word Matching</li>
-          <li>&#10003; Regulation Checklist (Classification, Marking, Recyclate, App Codes 71 &amp; 72)</li>
-          <li>&#10003; Customer Requirements Verification &amp; Excel Exports</li>
+          <li>&#10003; One-Row-Per-Part Regulation Checklist &amp; Customer Drawing Verification</li>
+          <li>&#10003; Standard BOM Export &amp; Excel Reports</li>
         </ul>
       </div>
       <div class="space-y-2.5">
@@ -323,7 +323,7 @@
       <button onclick="hideToast()" class="text-slate-400 hover:text-white font-bold px-1">&times;</button>
     </div>
 
-    <!-- Strictly 3 Core Tabs: 1. IMDS Matching, 2. Regulation Checklist, 3. Customer Requirements -->
+    <!-- 3 Core Tabs -->
     <nav class="flex flex-wrap gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm" aria-label="Modules">
       <button id="tabBtn1" onclick="showMod(1)" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-brand-600 text-white shadow-sm">
         1. IMDS Matching
@@ -336,13 +336,13 @@
       </button>
     </nav>
 
-    <!-- MODULE 1: IMDS MATCHING (AUTO-DETECTS PLM BOM VS. DIRECT BOM WITH SUPPLIER INFO) -->
+    <!-- MODULE 1: IMDS MATCHING -->
     <section id="mod1" class="space-y-6">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-bold">BOM Analysis &amp; IMDS Matching</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Auto-detects <strong>PLM BOM</strong> (removes Specification, keeps Level 0 / Standard, 3-pass part match) vs. <strong>Direct BOM with Supplier Info</strong> (checks exact part + supplier match with latest transmitted date, multi-supplier split, prefix/suffix &amp; legal-form cleanup, ZAKLAD/GAWEL handling, and &ge;1 shared word match). Processed 100% locally.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Auto-detects <strong>PLM BOM</strong> (removes Specification, keeps Level 0 / Standard, 3-pass part match) vs. <strong>Direct BOM with Supplier Info</strong> (exact part + supplier match with latest transmitted date, multi-supplier split, legal-form &amp; ZAKLAD/GAWEL cleanup, and &ge;1 shared word match). Exports in your exact standard BOM column format.</p>
           </div>
           <div class="flex flex-wrap gap-2 self-start sm:self-auto">
             <button onclick="loadDemoMod1('plm')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
@@ -402,13 +402,13 @@
       <div id="out" class="space-y-4"></div>
     </section>
 
-    <!-- MODULE 2: REGULATION CHECKLIST (IMDS RECOMMENDATIONS + APP CODES 71 & 72) -->
+    <!-- MODULE 2: REGULATION CHECKLIST (ONE ROW PER PART NUMBER, NODE-AWARE & CLEAN) -->
     <section id="mod2" class="hidden space-y-6">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-bold">Regulation Checklist &amp; IMDS Verification</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Checks material classification, std. material no. (Class 1–4, exempt for Committee IDs 423 / 18986 / 313), symbol, norms &amp; standards, polymeric parts marking, recyclate, and Application Codes 71 &amp; 72 (recyclate check for 72).</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Identifies each part number as <strong>Component</strong>, <strong>Semi-Component</strong>, <strong>Material</strong>, or <strong>Substance</strong> per IMDS recommendations, checks classification only on materials (exempt for Committee IDs 423 / 18986 / 313), checks std. material no. (Class 1–4, exempt for committee), symbol, norms &amp; standards, recyclate, polymeric marking, and App Codes 71 &amp; 72, and outputs <strong>one row per part number</strong>. Substance lists (Banned, Restricted, Prohibited, Declarable, SVHC, Restricted) are checked in the background.</p>
           </div>
           <button onclick="loadDemoMod2()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
             Load Sample Report
@@ -416,7 +416,7 @@
         </div>
 
         <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div id="r2n" class="text-xs font-semibold text-slate-700 dark:text-slate-200">Built-in Regulation Engine Active &bull; Committee Exempt IDs: 423, 18986, 313 &bull; App Codes 71 &amp; 72</div>
+          <div id="r2n" class="text-xs font-semibold text-slate-700 dark:text-slate-200">One Row Per Part Number &bull; Node Type: Component / Semi-Component / Material / Substance &bull; Committee Exempt IDs: 423, 18986, 313</div>
           <div id="adminRefControls" class="hidden shrink-0 flex flex-wrap gap-2">
             <input id="r2ref" type="file" accept=".xlsx" hidden>
             <button type="button" onclick="document.getElementById('r2ref').click()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
@@ -460,8 +460,8 @@
           <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-4 bg-slate-50/60 dark:bg-slate-800/40 flex flex-col justify-between gap-3">
             <div>
               <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Optional</span>
-              <h3 class="font-semibold text-sm mt-0.5">3. Customer Requirement</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Verify customer data in IMDS report (Tab 3)</p>
+              <h3 class="font-semibold text-sm mt-0.5">3. Customer &amp; 2D Drawing Check</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Verify 2D drawing / customer data (Tab 3)</p>
             </div>
             <div>
               <select id="r2custSelect" onchange="r2go()" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -483,15 +483,15 @@
       <div id="r2o" class="space-y-4"></div>
     </section>
 
-    <!-- MODULE 3: CUSTOMER REQUIREMENTS -->
+    <!-- MODULE 3: CUSTOMER & 2D DRAWING REQUIREMENTS -->
     <section id="mod3" class="hidden space-y-6">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
         <div>
-          <h2 class="text-lg font-bold">Customer Requirements Verification</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Define customer part number formats (regex), supplier codes, and IMDS company IDs. Select the customer in Tab 2 to verify whether customer data in your IMDS creation report is accurate.</p>
+          <h2 class="text-lg font-bold">Customer &amp; 2D Drawing Requirements</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Save customer name, supplier code, IMDS company ID, 2D drawing number / revision or regex, and part number regex. Select the customer in Tab 2 to verify whether customer data &amp; 2D drawing details match or are incorrect.</p>
         </div>
 
-        <form id="custForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <form id="custForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Customer Name *</label>
             <input id="cu_n" type="text" required placeholder="Customer name" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -505,8 +505,12 @@
             <input id="cu_i" type="text" placeholder="e.g. 54321" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
           <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">2D Drawing / Rev</label>
+            <input id="cu_d" type="text" placeholder="e.g. DRW-2D-101 Rev B" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Part Number Regex</label>
-            <input id="cu_p" type="text" placeholder="e.g. \d{3}\.\d{3}-[A-Z]" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <input id="cu_p" type="text" placeholder="e.g. \d{6,7}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
           <div>
             <button type="submit" class="w-full py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm">
@@ -523,6 +527,7 @@
                 <th class="px-4 py-3">Customer</th>
                 <th class="px-4 py-3">Supplier Code</th>
                 <th class="px-4 py-3">IMDS Company ID</th>
+                <th class="px-4 py-3">2D Drawing / Rev</th>
                 <th class="px-4 py-3">Part Number Regex</th>
                 <th class="px-4 py-3 text-right">Action</th>
               </tr>
@@ -537,17 +542,17 @@
 
   <!-- Footer -->
   <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 text-center text-xs text-slate-500 dark:text-slate-400">
-    BOM &amp; Material Compliance Suite &bull; v2.1 &bull; Single-User Mobile OTP &bull; 100% Local Processing
+    BOM &amp; Material Compliance Suite &bull; v2.0 &bull; Single-User Mobile OTP &bull; 100% Local Processing
   </footer>
 
 <!-- Embedded Built-In Reference Data (Confidential Internal Engine Only) -->
 <script type="application/json" id="refdata">
 {
-  "appVersion": "v2.1",
-  "v": "2026-12-04 (v2.1)",
+  "appVersion": "v2.0",
+  "v": "2026-12-07 (v2.0)",
   "committeeIds": ["423", "18986", "313"],
   "appCodes": {
-    "71": {"code": "71", "requiresRecyclate": false, "note": "Application Code 71 verified"},
+    "71": {"code": "71", "requiresRecyclate": false, "note": "Application Code 71"},
     "72": {"code": "72", "requiresRecyclate": true, "note": "Application Code 72 requires recyclate question answered"}
   },
   "lu": {
@@ -633,6 +638,30 @@ const CUSTOM_REF_KEY = "bom_analyser_custom_ref_v1";
 const INSTALLED_KEY = "bom_analyser_installed_v1";
 const TRIAL_DAYS = 5;
 const TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
+
+// Exact user-requested BOM header format
+const BOM_OUTPUT_HEADERS = [
+  "Assy\n Level",
+  "F/N",
+  "Qty",
+  "Usage",
+  "ReferenceDesignator",
+  "Notes",
+  "Type",
+  "Part Number\n Alias",
+  "Rev",
+  "Status",
+  "Description",
+  "Supplier name",
+  "IMDS ID",
+  "IMDS STATUS",
+  "Comments",
+  "Remarks",
+  "Maturity/\n Policy",
+  "Latest Modified Date",
+  "Family",
+  "U Of M"
+];
 
 function normalizeMobile(raw) {
   return String(raw || "").replace(/[^\d+]/g, "").trim();
@@ -1037,7 +1066,7 @@ function showMod(n) {
 }
 
 // =========================================================================
-// MODULE 1: IMDS MATCHING (PLM BOM VS. DIRECT BOM + MULTI-SUPPLIER + SHARED WORD)
+// MODULE 1: IMDS MATCHING (EXACT BOM HEADER FORMAT + PLM/DIRECT MATCHING)
 // =========================================================================
 let BOM = null, IM = null, SUP = null, RES = null, view = "all";
 
@@ -1064,7 +1093,7 @@ $("f3").onchange = e => e.target.files[0] && readSpreadsheet(e.target.files[0], 
 
 function col(rows, names, re) {
   const h = Object.keys(rows[0] || {});
-  return h.find(x => names.includes(x.trim())) || h.find(x => re.test(x));
+  return h.find(x => names.some(n => n.replace(/\s+/g, "").toLowerCase() === x.replace(/\s+/g, "").trim().toLowerCase())) || h.find(x => re.test(x));
 }
 const keyNorm = v => String(v ?? "").replace(/\u00a0/g, " ").trim().toUpperCase();
 const sq = v => keyNorm(v).replace(/\s/g, "");
@@ -1086,7 +1115,7 @@ function parseDate(s) {
   const d = new Date(s);
   return isNaN(d) ? null : d;
 }
-const fmtDate = d => d ? d.toLocaleDateString("en-CA") : "no date";
+const fmtDate = d => d ? d.toLocaleDateString("en-CA") : "";
 
 const LEGAL_ENDINGS = new Set("SRL SPA GMBH AG LTD LIMITED LLC INC CORP CORPORATION CO COMPANY PVT PRIVATE PLC SA SAS SARL BV NV KG OHG LP PTE SDN BHD KK OY AB AS SL SRO ZOO LTDA THE UND AND ZAKLAD GAWEL".split(" "));
 const supplierWords = s => String(s || "")
@@ -1106,17 +1135,55 @@ function splitMultiSuppliers(rawVal) {
     .filter(Boolean);
 }
 
+function buildStandardBomRow(srcRow, B, extra) {
+  const g = k => (k && B[k]) ? String(srcRow[B[k]] ?? "").trim() : "";
+  const idVer = String(extra.imdsId || "");
+  const idOnly = (idVer.match(/^\s*([A-Z0-9_-]+)/i) || ["", idVer])[1] || idVer;
+  const out = {};
+  BOM_OUTPUT_HEADERS.forEach(h => { out[h] = ""; });
+  out["Assy\n Level"] = g("lv") || g("assyLv");
+  out["F/N"] = g("fn");
+  out["Qty"] = g("q");
+  out["Usage"] = g("us");
+  out["ReferenceDesignator"] = g("refdes");
+  out["Notes"] = g("notes");
+  out["Type"] = g("ty");
+  out["Part Number\n Alias"] = g("nm") || extra.partNumber || "";
+  out["Rev"] = g("rev");
+  out["Status"] = g("status");
+  out["Description"] = g("ds");
+  out["Supplier name"] = extra.supplierName || g("sup");
+  out["IMDS ID"] = idOnly;
+  out["IMDS STATUS"] = extra.imdsStatus || "";
+  out["Comments"] = extra.comments || "";
+  out["Remarks"] = extra.remarks || "";
+  out["Maturity/\n Policy"] = g("maturity");
+  out["Latest Modified Date"] = extra.latestDate || g("modDate");
+  out["Family"] = g("family");
+  out["U Of M"] = g("uom");
+  return out;
+}
+
 function go() {
   if (!BOM || !IM) return;
   const B = {
-    lv: col(BOM, ["Level"], /level/i),
+    assyLv: col(BOM, ["Assy Level", "Assy\n Level"], /assy.*level/i),
+    lv: col(BOM, ["Level"], /^level$/i),
     fn: col(BOM, ["F/N"], /f\/n/i),
     us: col(BOM, ["Usage"], /usage/i),
-    nm: col(BOM, ["Name", "Part Number", "Part No", "Part/Item No."], /^name$|part.*no|part.*number|item.*no/i),
+    refdes: col(BOM, ["ReferenceDesignator", "Reference Designator"], /ref.*des/i),
+    notes: col(BOM, ["Notes"], /^notes$/i),
+    nm: col(BOM, ["Part Number\n Alias", "Part Number Alias", "Name", "Part Number", "Part No", "Part/Item No."], /^name$|part.*no|part.*number|item.*no|alias/i),
+    rev: col(BOM, ["Rev", "Revision"], /^rev/i),
+    status: col(BOM, ["Status"], /^status$/i),
     ds: col(BOM, ["Description"], /descr/i),
-    q: col(BOM, ["Quantity"], /quant|qty/i),
+    q: col(BOM, ["Qty", "Quantity"], /quant|qty/i),
     ty: col(BOM, ["Type"], /^type/i),
-    sup: col(BOM, ["Supplier", "Supplier Name", "Vendor", "Supplier Code", "IMDS Company ID"], /supplier|vendor|company.?id/i)
+    sup: col(BOM, ["Supplier name", "Supplier", "Supplier Name", "Vendor", "Supplier Code", "IMDS Company ID"], /supplier|vendor|company.?id/i),
+    maturity: col(BOM, ["Maturity/\n Policy", "Maturity/ Policy", "Maturity"], /maturit|policy/i),
+    modDate: col(BOM, ["Latest Modified Date", "Modified Date"], /modified.*date/i),
+    family: col(BOM, ["Family"], /^family$/i),
+    uom: col(BOM, ["U Of M", "UOM", "Unit"], /u\s*of\s*m|^uom$|^unit$/i)
   };
   const I = {
     pn: col(IM, ["Part/Item No."], /part.*no/i),
@@ -1135,7 +1202,7 @@ function go() {
   const isPlmBom = !hasDirectSupplierCol && !!(B.lv && B.fn && B.us);
 
   const miss = [
-    ...(!B.nm ? ["BOM Part/Name"] : []),
+    ...(!B.nm ? ["BOM Part Number"] : []),
     ...(isPlmBom ? ["lv", "fn", "us"].filter(k => !B[k]).map(k => "BOM " + k) : []),
     ...["pn", "id", "fr", "tr"].filter(k => !I[k]).map(k => "IMDS " + k)
   ];
@@ -1250,7 +1317,11 @@ function go() {
   BOM.forEach((r, i) => {
     const fn = B.fn ? String(r[B.fn] ?? "").replace(/\u00a0/g, " ").trim() : "";
     if (isPlmBom && /specification/i.test(fn)) {
-      removed.push({ "Excel row": i + 2, Level: B.lv ? r[B.lv] : "", "F/N": fn, Name: r[B.nm], Description: B.ds ? r[B.ds] : "" });
+      removed.push(buildStandardBomRow(r, B, {
+        partNumber: r[B.nm],
+        imdsStatus: "Removed (Specification)",
+        comments: `Row ${i + 2} removed: SPECIFICATION`
+      }));
       return;
     }
     if (isPlmBom) {
@@ -1271,55 +1342,37 @@ function go() {
     const m = latest(all);
     const others = (se && se.length && !all.length && all0.length) ? [...new Set(all0.map(x => x[I.fr]))].join("; ") : "";
     const sts = [...new Set(m.map(x => x[I.st]).filter(Boolean))];
+    const matchedSupNames = [...new Set(m.map(x => x[I.fr]).filter(Boolean))].join(" / ");
+    const matchedIds = [...new Set(m.map(x => x[I.id]).filter(Boolean))].join(" / ");
+    const latestMod = m.length && m[0]._d ? fmtDate(m[0]._d) : "";
+    const ageFlag = m.some(x => x._old) ? "Older than 10 years" : "";
+    const basisTxt = (se && se.length) ? [...new Set(m.map(x => x._sb).filter(Boolean))].join(" + ") : [...new Set(m.map(x => x._t).filter(Boolean))].join(" + ");
+
+    const stdRow = buildStandardBomRow(r, B, {
+      partNumber: partName,
+      supplierName: matchedSupNames || (B.sup ? r[B.sup] : ""),
+      imdsId: matchedIds,
+      imdsStatus: m.length ? (sts.join(" / ") || "Matched") : (others ? "Other supplier only" : "Not found"),
+      comments: basisTxt,
+      remarks: ageFlag || (others ? `Other suppliers: ${others}` : ""),
+      latestDate: latestMod
+    });
 
     clean.push({
-      "BOM mode": hasDirectSupplierCol ? "Direct BOM" : (isPlmBom ? "PLM BOM" : "Standard BOM"),
-      Level: B.lv ? r[B.lv] : "",
-      "F/N": fn,
-      Quantity: B.q ? r[B.q] : "",
-      Type: B.ty ? r[B.ty] : "",
-      Name: partName,
-      Description: B.ds ? r[B.ds] : "",
-      "IMDS match": m.length ? "Yes" : "No",
-      "Requested supplier": se && se.length ? se.map(s => s.raw).join(" | ") : "",
-      "Supplier rule": (se && se.length)
-        ? (m.length ? "Requested supplier matched (latest transmitted)" : "No match for requested supplier")
-        : (S ? "Not in supplier file (all suppliers shown)" : "All suppliers"),
-      "Other suppliers": others,
-      "Supplier match basis": (se && se.length) ? [...new Set(m.map(x => x._sb).filter(Boolean))].join(" + ") : "",
-      "Match type": [...new Set(m.map(x => x._t).filter(Boolean))].join(" + "),
-      "Age flag": m.some(x => x._old) ? "Submission older than 10 years: " + m.filter(x => x._old).map(x => x[I.fr]).join("; ") : "",
-      "IMDS status": m.length ? sts.join(" / ") : (others ? "Other supplier only" : "Not in received list"),
-      "No. of IMDS entries": m.length,
-      "Suppliers": [...new Set(m.map(x => x[I.fr]).filter(Boolean))].join("\n"),
-      "IMDS IDs (supplier : ID, latest submission)": m.map(x => `${x[I.fr]} : ${x[I.id]} (${fmtDate(x._d)})${x._old ? " OLD >10y" : ""}`).join("\n"),
-      "Supplier codes": [...new Set(m.map(x => x[I.sc]).filter(Boolean))].join("\n"),
-      _m: all,
-      _l: m,
-      _i: i + 2
+      stdRow,
+      matched: m.length > 0,
+      ageFlag,
+      others,
+      basisTxt,
+      detailLines: m.map(x => `${x[I.fr]} : ${x[I.id]} (${fmtDate(x._d)})${x._old ? " OLD >10y" : ""}`).join("\n")
     });
   });
 
   const det = [];
-  clean.forEach(c => c._m.forEach(x => det.push({
-    "BOM mode": c["BOM mode"],
-    "Latest for supplier": c._l.includes(x) ? "Yes" : "No",
-    Transmitted: fmtDate(x._d),
-    "Older than 10 yrs": x._old ? "YES" : "",
-    "Match type": x._t,
-    "Supplier match basis": x._sb || "",
-    Level: c.Level,
-    "F/N": c["F/N"],
-    "BOM Name": c.Name,
-    "IMDS ID / Version": x[I.id],
-    "IMDS Type": x[I.ty],
-    "Article Name": x[I.an],
-    Supplier: x[I.fr],
-    "Supplier Code": x[I.sc],
-    Status: x[I.st],
-    "Status Date": x[I.sd],
-    Weight: x[I.w]
-  })));
+  clean.forEach(c => {
+    const o = Object.assign({}, c.stdRow);
+    det.push(o);
+  });
 
   RES = { clean, removed, det, nonStd, total: BOM.length, modeLabel: hasDirectSupplierCol ? "Direct BOM (Supplier per row)" : (isPlmBom ? "PLM BOM" : "Standard BOM") };
   view = "all";
@@ -1327,8 +1380,8 @@ function go() {
 }
 
 function draw() {
-  const R = RES, c = R.clean, y = c.filter(x => x["IMDS match"] === "Yes").length;
-  const rows = c.filter(x => view === "all" || (view === "yes") === (x["IMDS match"] === "Yes"));
+  const R = RES, c = R.clean, y = c.filter(x => x.matched).length;
+  const rows = c.filter(x => view === "all" || (view === "yes") === x.matched);
   const K = [
     ["BOM rows", R.total],
     ["Spec rows removed", R.removed.length],
@@ -1336,13 +1389,13 @@ function draw() {
     ["Rows evaluated", c.length],
     ["Found in IMDS", y],
     ["Not found", c.length - y],
-    ["Older than 10 yrs", c.filter(x => x["Age flag"]).length],
-    ["Other supplier only", c.filter(x => x["Other suppliers"]).length]
+    ["Older than 10 yrs", c.filter(x => x.ageFlag).length],
+    ["Other supplier only", c.filter(x => x.others).length]
   ];
 
   $("out").innerHTML = `
     <div class="rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 flex flex-wrap items-center justify-between gap-2">
-      <span>Detected Mode: <strong class="text-brand-700 dark:text-brand-400">${esc(R.modeLabel)}</strong></span>
+      <span>Detected Mode: <strong class="text-brand-700 dark:text-brand-400">${esc(R.modeLabel)}</strong> &bull; Output Header: <strong>20 Standard Columns</strong></span>
       <span>100% Local Processing &bull; Ready to Export</span>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
@@ -1358,32 +1411,20 @@ function draw() {
     </div>
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs sm:text-sm">
-          <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 dark:bg-slate-800/70 text-[11px] uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
             <tr>
-              <th class="px-3 py-3">Lvl</th>
-              <th class="px-3 py-3">F/N</th>
-              <th class="px-3 py-3">Qty</th>
-              <th class="px-3 py-3">Name</th>
-              <th class="px-3 py-3">Description</th>
-              <th class="px-3 py-3">Status</th>
-              <th class="px-3 py-3">Supplier : IMDS ID (Latest)</th>
+              ${BOM_OUTPUT_HEADERS.map(h => `<th class="px-2.5 py-2.5 whitespace-pre-line">${esc(h)}</th>`).join("")}
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-            ${rows.slice(0, 150).map(x => `
-              <tr class="${x["Age flag"] ? "bg-red-50/80 dark:bg-red-950/30" : "hover:bg-slate-50/60 dark:hover:bg-slate-800/40"}">
-                <td class="px-3 py-2.5 font-mono text-xs">${esc(x.Level)}</td>
-                <td class="px-3 py-2.5 text-xs">${esc(x["F/N"])}</td>
-                <td class="px-3 py-2.5 text-xs">${esc(x.Quantity)}</td>
-                <td class="px-3 py-2.5 font-medium">${esc(x.Name)}${x["Supplier match basis"] ? `<div class="text-[11px] text-brand-700 dark:text-brand-400 font-normal">${esc(x["Supplier match basis"])}</div>` : (x["Match type"] ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 font-normal">${esc(x["Match type"])}</div>` : "")}</td>
-                <td class="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">${esc(x.Description)}</td>
-                <td class="px-3 py-2.5 whitespace-nowrap">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${x["IMDS match"] === "Yes" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"}">${esc(x["IMDS status"])}</span>
-                  ${x["Age flag"] ? `<div class="text-[11px] text-red-600 dark:text-red-400 font-semibold mt-0.5">&gt; 10 yrs old</div>` : ""}
-                </td>
-                <td class="px-3 py-2.5 text-xs font-mono leading-relaxed">${esc(x["IMDS IDs (supplier : ID, latest submission)"] || (x["Other suppliers"] ? "Submitted by: " + x["Other suppliers"] : "-")).replace(/\n/g, "<br>")}</td>
-              </tr>`).join("")}
+            ${rows.slice(0, 150).map(item => {
+              const r = item.stdRow;
+              return `
+                <tr class="${item.ageFlag ? "bg-red-50/80 dark:bg-red-950/30" : "hover:bg-slate-50/60 dark:hover:bg-slate-800/40"}">
+                  ${BOM_OUTPUT_HEADERS.map(h => `<td class="px-2.5 py-2 whitespace-nowrap ${h === "IMDS STATUS" ? (item.matched ? "text-emerald-700 dark:text-emerald-400 font-semibold" : "text-red-600 dark:text-red-400 font-semibold") : ""}">${esc(r[h])}</td>`).join("")}
+                </tr>`;
+            }).join("")}
           </tbody>
         </table>
       </div>
@@ -1393,24 +1434,33 @@ function draw() {
 }
 
 function saveMod1() {
-  const strip = a => a.map(({ _m, _l, _i, ...r }) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, xlSafe(v)])));
-  const san = a => a.map(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, xlSafe(v)])));
+  const formatSheet = rows => {
+    if (!rows.length) {
+      const empty = {};
+      BOM_OUTPUT_HEADERS.forEach(h => { empty[h] = ""; });
+      return XLSX.utils.json_to_sheet([empty], { header: BOM_OUTPUT_HEADERS });
+    }
+    const cleanRows = rows.map(o => {
+      const obj = {};
+      BOM_OUTPUT_HEADERS.forEach(h => { obj[h] = xlSafe(o[h] ?? ""); });
+      return obj;
+    });
+    return XLSX.utils.json_to_sheet(cleanRows, { header: BOM_OUTPUT_HEADERS });
+  };
   const wb = XLSX.utils.book_new();
-  [
-    ["BOM cleaned and matched", strip(RES.clean)],
-    ["Supplier detail", san(RES.det)],
-    ["Removed spec rows", san(RES.removed)]
-  ].forEach(([n, d]) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(d.length ? d : [{}]), n));
+  XLSX.utils.book_append_sheet(wb, formatSheet(RES.clean.map(x => x.stdRow)), "BOM cleaned and matched");
+  XLSX.utils.book_append_sheet(wb, formatSheet(RES.det), "Matched detail");
+  XLSX.utils.book_append_sheet(wb, formatSheet(RES.removed), "Removed spec rows");
   XLSX.writeFile(wb, "BOM_IMDS_matched.xlsx");
-  showToast("Downloaded BOM_IMDS_matched.xlsx");
+  showToast("Downloaded BOM_IMDS_matched.xlsx with exact header format.");
 }
 
 function loadDemoMod1(kind) {
   if (kind === "direct") {
     BOM = [
-      { "Part Number": "PN-7001", Description: "Forged Bracket", Quantity: "2", Supplier: "Jiangsu Longcheng Precision Forging Group; NSK Europe Ltd. [455]" },
-      { "Part Number": "PN-7002", Description: "Odlew Zaklad Gawel", Quantity: "1", Supplier: "Zaklad Gawel Sp. z o.o." },
-      { "Part Number": "PN-7003", Description: "Bearing Housing", Quantity: "1", Supplier: "Changzhou Longcheng Precision" }
+      { "Part Number\n Alias": "PN-7001", Description: "Forged Bracket", Qty: "2", "Supplier name": "Jiangsu Longcheng Precision Forging Group; NSK Europe Ltd. [455]", Type: "Part", Rev: "A", Status: "Released", "U Of M": "EA" },
+      { "Part Number\n Alias": "PN-7002", Description: "Odlew Zaklad Gawel", Qty: "1", "Supplier name": "Zaklad Gawel Sp. z o.o.", Type: "Part", Rev: "B", Status: "Released", "U Of M": "EA" },
+      { "Part Number\n Alias": "PN-7003", Description: "Bearing Housing", Qty: "1", "Supplier name": "Changzhou Longcheng Precision", Type: "Part", Rev: "A", Status: "Released", "U Of M": "EA" }
     ];
     IM = [
       { "Part/Item No.": "PN-7001", "ID / Version": "90011 / 1.0", "from comp. (Org Unit) [ID-No.]": "Jiangsu Longcheng Forging [8812]", "Supplier Code": "LC-01", Status: "Accepted", Type: "Component", "Article Name": "Forged Bracket", transmitted: "01/10/2024" },
@@ -1424,11 +1474,11 @@ function loadDemoMod1(kind) {
     $("n3").textContent = "Direct BOM mode active (supplier column in BOM)";
   } else {
     BOM = [
-      { Level: "0", "F/N": "ASM-001", Usage: "", Name: "A2721202", Description: "Front Sensor Assembly", Quantity: "1", Type: "Assembly" },
-      { Level: "1", "F/N": "0010", Usage: "Standard", Name: "SRC57477699K", Description: "Aluminum Housing", Quantity: "1", Type: "Part" },
-      { Level: "1", "F/N": "0020", Usage: "Standard", Name: "DRW_344255_002", Description: "EPDM Sealing Gasket", Quantity: "2", Type: "Part" },
-      { Level: "1", "F/N": "0030 - SPECIFICATION", Usage: "Standard", Name: "SPEC-9910", Description: "Drawing Spec Sheet", Quantity: "1", Type: "Doc" },
-      { Level: "1", "F/N": "0040", Usage: "Phantom", Name: "PH-8821", Description: "Internal Sub-kit", Quantity: "1", Type: "Phantom" }
+      { "Assy\n Level": "0", Level: "0", "F/N": "ASM-001", Qty: "1", Usage: "", Type: "Assembly", "Part Number\n Alias": "A2721202", Description: "Front Sensor Assembly", "U Of M": "EA" },
+      { "Assy\n Level": "1", Level: "1", "F/N": "0010", Qty: "1", Usage: "Standard", Type: "Part", "Part Number\n Alias": "SRC57477699K", Description: "Aluminum Housing", "U Of M": "EA" },
+      { "Assy\n Level": "1", Level: "1", "F/N": "0020", Qty: "2", Usage: "Standard", Type: "Part", "Part Number\n Alias": "DRW_344255_002", Description: "EPDM Sealing Gasket", "U Of M": "EA" },
+      { "Assy\n Level": "1", Level: "1", "F/N": "0030 - SPECIFICATION", Qty: "1", Usage: "Standard", Type: "Doc", "Part Number\n Alias": "SPEC-9910", Description: "Drawing Spec Sheet", "U Of M": "EA" },
+      { "Assy\n Level": "1", Level: "1", "F/N": "0040", Qty: "1", Usage: "Phantom", Type: "Phantom", "Part Number\n Alias": "PH-8821", Description: "Internal Sub-kit", "U Of M": "EA" }
     ];
     IM = [
       { "Part/Item No.": "2721202", "ID / Version": "88412091 / 2.0", "from comp. (Org Unit) [ID-No.]": "Supplier Alpha [10293]", "Supplier Code": "SUP-101", Status: "Accepted", Type: "Component", "Article Name": "Sensor Module", transmitted: "03/15/2025" },
@@ -1444,14 +1494,24 @@ function loadDemoMod1(kind) {
 }
 
 // =========================================================================
-// MODULE 2: REGULATION CHECKLIST (RECOMMENDATIONS + APP CODES 71 & 72)
+// MODULE 2: REGULATION CHECKLIST
+// Rules:
+//  i.   Classification check applies ONLY to Materials (not Component, Semi-Component, Substance).
+//  ii.  Identify each part number as Component, Semi-Component, Material, or Substance per IMDS recommendations.
+//  iii. Concise findings only: e.g. missing norms and standards, biocides not answered / Yes / No / Not applicable;
+//       substance lists (Banned, Restricted, Prohibited, Declarable, SVHC, Restricted) checked in background.
+//  iv.  Strictly ONE row per part number in the output.
+//  v.   If a part number (e.g. 5748836) is valid on part no., weight, and regulation checklist, only check
+//       customer / 2D drawing data in background and show if valid or incorrect.
 // =========================================================================
 let RF = null, RL = null, BM = null, R2M = {}, H2 = [];
 const sqk = v => String(v || "").replace(/\s/g, "").toUpperCase();
 const R2F = [
+  ["partno", "Part number", /^part.*no|^part.*item|item.*no|^part$/i],
   ["cpn", "Customer part no.", /customer.*(part|no)/i],
   ["scode", "Supplier code", /supplier.?code|vendor.?code/i],
   ["cid", "Company ID / DUNS", /company.?id|duns|org.*id/i],
+  ["drw", "2D drawing / rev", /drawing|2d|drw|rev/i],
   ["mds", "MDS ID", /mds.*id|id.*vers|^mds/i],
   ["stdno", "Std. material no.", /(std|standard).*(mat|num|no)|material.?no/i],
   ["rec", "Recyclate answer", /recyclate/i],
@@ -1468,7 +1528,7 @@ const R2F = [
   ["pct", "Portion %", /portion|percent|%|share/i],
   ["wt", "Weight (g)", /weight|mass/i],
   ["mat", "Material", /^material|mat.*name/i],
-  ["comp", "Component", /component|^part|top/i],
+  ["comp", "Component / node", /component|^part|top|semi/i],
   ["msg", "Message", /message|warning|error/i],
   ["typ", "Message type", /severity|msg.*type|^type$|level/i]
 ];
@@ -1491,7 +1551,7 @@ function initBuiltinRef() {
       cl,
       bd: D.bd,
       v: D.v,
-      appVersion: D.appVersion || "v2.1",
+      appVersion: D.appVersion || "v2.0",
       committeeIds: new Set((D.committeeIds || ["423", "18986", "313"]).map(String)),
       appCodes: D.appCodes || {
         "71": { code: "71", requiresRecyclate: false },
@@ -1544,8 +1604,8 @@ syncRemoteRegulations();
 function exportRegulationsJson() {
   if (!RF || !isAdminSession()) return;
   const payload = {
-    appVersion: RF.appVersion || "v2.1",
-    v: new Date().toLocaleDateString("en-CA") + " (v2.1)",
+    appVersion: RF.appVersion || "v2.0",
+    v: new Date().toLocaleDateString("en-CA") + " (v2.0)",
     committeeIds: [...(RF.committeeIds || ["423", "18986", "313"])],
     appCodes: RF.appCodes,
     lu: RF.lu
@@ -1558,7 +1618,7 @@ function exportRegulationsJson() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(a.href);
-  showToast("Exported regulations.json for Netlify upload.");
+  showToast("Exported regulations.json.");
 }
 
 const r2refEl = $("r2ref");
@@ -1645,27 +1705,34 @@ async function parsePdfReport(file) {
       });
   }
 
-  let mdsId = "", comp = "PDF Report Item", mat = "Extracted Material", cls = "", wt = "", cpn = "", scode = "", cid = "", appcode = "";
+  let mdsId = "", comp = "", mat = "", cls = "", wt = "", cpn = "", scode = "", cid = "", appcode = "", drw = "";
   const rows = [];
+  const isHeaderNoise = s => /part\/item\s*no|item-\s*\/mat\.-no|material-no\.|cas\s*no\.|portion\s*\(%\)|substance\s*name|tree\s*level/i.test(s);
 
   lines.forEach(line => {
     const mdsMatch = line.match(/\b(\d{5,9}\s*\/\s*\d+(?:\.\d+)?)\b/);
     if (mdsMatch) mdsId = mdsMatch[1].replace(/\s+/g, " ");
-    const cpnMatch = line.match(/(?:customer\s*part\s*(?:no\.?|number)?|part\s*no\.?)\s*[:\-]?\s*([A-Z0-9._-]{3,})/i);
-    if (cpnMatch) cpn = cpnMatch[1];
-    const scMatch = line.match(/supplier\s*code\s*[:\-]?\s*([A-Z0-9._-]{2,})/i);
+    const cpnMatch = line.match(/(?:customer\s*part\s*(?:no\.?|number)?|part\s*no\.?)\s*[:\-]\s*([A-Z0-9._-]{3,})/i);
+    if (cpnMatch && !isHeaderNoise(cpnMatch[1])) cpn = cpnMatch[1];
+    const scMatch = line.match(/supplier\s*code\s*[:\-]\s*([A-Z0-9._-]{2,})/i);
     if (scMatch) scode = scMatch[1];
-    const cidMatch = line.match(/(?:company\s*id|org\s*unit|id-no\.?)\s*[:\-]?\s*\[?(\d{3,10})\]?/i);
+    const cidMatch = line.match(/(?:company\s*id|org\s*unit|id-no\.?)\s*[:\-]\s*\[?(\d{3,10})\]?/i);
     if (cidMatch) cid = cidMatch[1];
-    const appMatch = line.match(/(?:application\s*code|app\.?\s*code)\s*[:\-]?\s*(\d{1,4})/i);
+    const drwMatch = line.match(/(?:2d\s*drawing|drawing(?:\s*no\.?)?|drw)\s*[:\-]\s*([A-Z0-9._\-\s]{2,40})/i);
+    if (drwMatch) drw = drwMatch[1].trim();
+    const appMatch = line.match(/(?:application\s*code|app\.?\s*code)\s*[:\-]\s*(\d{1,4})/i);
     if (appMatch) appcode = appMatch[1];
-    const compMatch = line.match(/(?:component|module|assembly)\s*[:\-]\s*(.+)/i);
-    if (compMatch) comp = compMatch[1].slice(0, 80).trim();
-    const matMatch = line.match(/(?:material|article)\s*[:\-]\s*(.+)/i);
-    if (matMatch) mat = matMatch[1].slice(0, 80).trim();
+
+    if (!isHeaderNoise(line)) {
+      const compMatch = line.match(/^(?:component|module|assembly)\s*[:\-]\s*(.+)/i);
+      if (compMatch) comp = compMatch[1].slice(0, 80).trim();
+      const matMatch = line.match(/^(?:material|article)\s*[:\-]\s*(.+)/i);
+      if (matMatch) mat = matMatch[1].slice(0, 80).trim();
+    }
+
     const clsMatch = line.match(/\b([1-9](?:\.[1-5])?(?:\.[a-z])?)\s+(?:thermoplastics|elastomers|metals|cast|wrought|polymers|components?)\b/i);
     if (clsMatch) cls = clsMatch[0];
-    const wtMatch = line.match(/(?:weight|mass)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*g\b/i);
+    const wtMatch = line.match(/(?:weight|mass)\s*[:\-]\s*(\d+(?:[.,]\d+)?)\s*g\b/i);
     if (wtMatch) wt = wtMatch[1];
 
     const casMatches = [...line.matchAll(/\b(\d{2,7}-\d{2}-\d)\b/g)].map(x => x[1]);
@@ -1675,10 +1742,20 @@ async function parsePdfReport(file) {
     if (casMatches.length || isMsg) {
       if (casMatches.length) {
         casMatches.forEach(cas => {
+          const cleanSub = line
+            .replace(/Part\/Item No\.|Item-\s*\/Mat\.-No\.|Material-No\.|CAS No\./gi, "")
+            .replace(/\b\d{2,7}-\d{2}-\d\b/g, "")
+            .replace(/\b\d{3,}\.\d{3,}\b/g, "")
+            .replace(/\b\d{6,}\b/g, "")
+            .replace(/\b(system|item|no\.)\b/gi, "")
+            .replace(/\s{2,}/g, " ")
+            .replace(/^[\s\-:]+|[\s\-:]+$/g, "")
+            .trim();
           rows.push({
+            "Part number": cpn || mat || comp || mdsId,
             "MDS ID": mdsId, "Component": comp, "Customer part number": cpn, "Supplier code": scode,
-            "Company ID": cid, "Material": mat, "Classification": cls, "Weight (g)": wt,
-            "Substance": line.replace(cas, "").trim().slice(0, 90), "CAS": cas,
+            "Company ID": cid, "2D drawing": drw, "Material": mat, "Classification": cls, "Weight (g)": wt,
+            "Substance": cleanSub.slice(0, 60), "CAS": cas,
             "Portion %": pctMatch ? pctMatch[1] : "", "Application code": appcode,
             "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "",
             "Parts marking answer": "", "Confidential": /confidential/i.test(line) ? "Yes" : "",
@@ -1688,8 +1765,9 @@ async function parsePdfReport(file) {
         });
       } else if (isMsg) {
         rows.push({
+          "Part number": cpn || mat || comp || mdsId,
           "MDS ID": mdsId, "Component": comp, "Customer part number": cpn, "Supplier code": scode,
-          "Company ID": cid, "Material": mat, "Classification": cls, "Weight (g)": wt,
+          "Company ID": cid, "2D drawing": drw, "Material": mat, "Classification": cls, "Weight (g)": wt,
           "Substance": "", "CAS": "", "Portion %": "", "Application code": appcode,
           "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "",
           "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "",
@@ -1701,8 +1779,9 @@ async function parsePdfReport(file) {
 
   if (!rows.length && lines.length) {
     rows.push({
+      "Part number": cpn || mat || comp || mdsId,
       "MDS ID": mdsId, "Component": comp, "Customer part number": cpn, "Supplier code": scode,
-      "Company ID": cid, "Material": mat, "Classification": cls, "Weight (g)": wt,
+      "Company ID": cid, "2D drawing": drw, "Material": mat, "Classification": cls, "Weight (g)": wt,
       "Substance": "", "CAS": "", "Portion %": "", "Application code": appcode,
       "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "",
       "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "",
@@ -1766,6 +1845,23 @@ function setupMapping(rows) {
     </div>`).join("");
 }
 
+function classifyImdsNode(rawTypeOrName, hasMat, hasCas, hasCls, isSubRow) {
+  const txt = `${rawTypeOrName || ""}`.toLowerCase();
+  if (/semi[\s\-_]*comp/i.test(txt)) return "Semi-Component";
+  if (/substan|cas|basic\s*sub/i.test(txt) || (isSubRow && !hasMat && !hasCls)) return "Substance";
+  if (/materi|polymer|alloy|metal|elastomer|ceramic|glass|coat|adhesive|steel|aluminum|aluminium|pa66|pp|pvc|abs|epdm/i.test(txt) || hasCls || (hasMat && !hasCas && !/comp|assy|housing|bracket|sensor|module|valve|part/i.test(txt))) return "Material";
+  return "Component";
+}
+
+function normalizeBiocideAnswer(rawVal) {
+  const s = String(rawVal || "").trim();
+  if (!s) return "";
+  if (/^(n\/a|na|not\s*applicable|none)$/i.test(s)) return "Not applicable";
+  if (/^(y|yes|ja|true|1)$/i.test(s)) return "Yes";
+  if (/^(n|no|nein|false|0)$/i.test(s)) return "No";
+  return s;
+}
+
 function r2go() {
   if (!RL) return;
   const M = R2M, g = (r, k) => M[k] ? String(r[M[k]] ?? "").trim() : "";
@@ -1783,73 +1879,121 @@ function r2go() {
   const yn = v => /^(y|yes|ja|true|1)$/i.test(v) ? "Y" : /^(n|no|nein|false|0)$/i.test(v) ? "N" : "";
   const clsid = s => { const m = String(s).match(/\d+(?:\.\d+)*(?:\.[a-z])?/i); return m ? m[0] : ""; };
 
-  const FD = [], add = (sev, id, where, d) => FD.push({ sev, id, where, d });
   const LU = RF ? RF.lu : {};
   const commSet = RF && RF.committeeIds ? RF.committeeIds : new Set(["423", "18986", "313"]);
   const appCodesCfg = RF && RF.appCodes ? RF.appCodes : { "71": { code: "71", requiresRecyclate: false }, "72": { code: "72", requiresRecyclate: true } };
 
-  const MK = ["cls", "wt", "rec", "norm", "stdno", "sym", "appcode"], mats = new Map(), comps = new Map();
+  // Group strictly ONE entry per Part Number
+  const partMap = new Map();
   let cur = {};
 
   RL.rows.forEach(r => {
-    const c = g(r, "comp"), m = g(r, "mat"), id = g(r, "mds");
+    const c = g(r, "comp"), m = g(r, "mat"), sName = g(r, "sub"), casVal = g(r, "cas"), id = g(r, "mds"), pCol = g(r, "partno");
     if (id) cur.mds = id;
-    if (c && c !== cur.comp) { cur.comp = c; cur.mat = ""; cur.ppm = ""; }
-    if (m && m !== cur.mat) { cur.mat = m; MK.forEach(k => cur[k] = g(r, k)); }
-    else MK.forEach(k => { const v = g(r, k); if (v) cur[k] = v; });
-    if (g(r, "ppm")) cur.ppm = g(r, "ppm");
+    if (c && c !== cur.comp) { cur.comp = c; cur.mat = ""; }
+    if (m && m !== cur.mat) { cur.mat = m; }
 
-    const ck = (cur.mds || "") + "|" + (cur.comp || ""), mk = ck + "|" + (cur.mat || "");
-    if (!comps.has(ck)) comps.set(ck, { mds: cur.mds, comp: cur.comp, ppm: "", cpn: "", scode: "", cid: "", mats: [] });
-    if (cur.ppm) comps.get(ck).ppm = cur.ppm;
-    ["cpn", "scode", "cid"].forEach(k => { const v = g(r, k), c0 = comps.get(ck); if (v && !c0[k]) c0[k] = v; });
+    ["cls", "wt", "rec", "norm", "stdno", "sym", "appcode", "bio", "ppm", "cpn", "scode", "cid", "drw", "typ"].forEach(k => {
+      const v = g(r, k);
+      if (v) cur[k] = v;
+    });
 
-    if (!mats.has(mk)) {
-      const o = { mds: cur.mds, comp: cur.comp, mat: cur.mat, cid: cur.cid || comps.get(ck).cid || "", subs: [] };
-      MK.forEach(k => o[k] = cur[k]);
-      mats.set(mk, o);
-      comps.get(ck).mats.push(o);
+    const partNo = pCol || m || c || sName || cur.mds || "Item";
+    const nodeType = classifyImdsNode(g(r, "typ") || c || m || sName, !!m, !!casVal, !!g(r, "cls"), !m && !c && !!(sName || casVal));
+
+    if (!partMap.has(partNo)) {
+      partMap.set(partNo, {
+        partNo,
+        nodeType,
+        mds: cur.mds || "",
+        comp: c || cur.comp || "",
+        mat: m || cur.mat || "",
+        cls: g(r, "cls") || cur.cls || "",
+        wt: g(r, "wt") || cur.wt || "",
+        rec: g(r, "rec") || cur.rec || "",
+        norm: g(r, "norm") || cur.norm || "",
+        stdno: g(r, "stdno") || cur.stdno || "",
+        sym: g(r, "sym") || cur.sym || "",
+        ppm: g(r, "ppm") || cur.ppm || "",
+        bio: g(r, "bio") || cur.bio || "",
+        appcode: g(r, "appcode") || cur.appcode || "",
+        cpn: g(r, "cpn") || cur.cpn || "",
+        scode: g(r, "scode") || cur.scode || "",
+        cid: g(r, "cid") || cur.cid || "",
+        drw: g(r, "drw") || cur.drw || "",
+        subs: []
+      });
     }
-    const o = mats.get(mk);
-    MK.forEach(k => { if (cur[k]) o[k] = cur[k]; });
-    if (cur.cid) o.cid = cur.cid;
-    o.subs.push({ name: g(r, "sub"), cas: g(r, "cas"), pct: g(r, "pct"), conf: g(r, "conf"), wild: g(r, "wild"), bio: g(r, "bio"), appcode: g(r, "appcode") || cur.appcode || "" });
+    const entry = partMap.get(partNo);
+    ["cls", "wt", "rec", "norm", "stdno", "sym", "appcode", "bio", "ppm", "cpn", "scode", "cid", "drw"].forEach(k => {
+      const v = g(r, k);
+      if (v && !entry[k]) entry[k] = v;
+    });
+    if (casVal || sName || g(r, "pct") || g(r, "conf") || g(r, "wild")) {
+      entry.subs.push({
+        name: sName,
+        cas: casVal,
+        pct: g(r, "pct"),
+        conf: g(r, "conf"),
+        wild: g(r, "wild"),
+        bio: g(r, "bio") || entry.bio,
+        appcode: g(r, "appcode") || entry.appcode
+      });
+    }
   });
 
-  mats.forEach(o => {
-    const w = num(o.wt), id = clsid(o.cls), top = parseInt(id) || 0, wh = `${o.mds || ""} / ${o.comp || ""} / ${o.mat || ""}`;
+  const P = getSelectedCustomer();
+  const FD = [];
+
+  partMap.forEach(o => {
+    const issues = [];
+    const infoNotes = [];
+    let hasError = false;
+    let hasWarning = false;
+    const addIssue = (sev, text) => {
+      if (sev === "ERROR") { hasError = true; issues.push(text); }
+      else if (sev === "WARNING") { hasWarning = true; issues.push(text); }
+      else { infoNotes.push(text); }
+    };
+
+    const w = num(o.wt);
+    const id = clsid(o.cls);
+    const top = parseInt(id) || 0;
     const supIdMatch = (String(o.cid || "").match(/\d+/) || [String(o.cid || "").trim()])[0];
-    const isCommittee = commSet.has(supIdMatch) || /\b(imds-?committee|ili\s*metals|stahl\s*und\s*eisen)\b/i.test(`${o.comp || ""} ${o.mat || ""}`);
+    const isCommittee = commSet.has(supIdMatch) || /\b(imds-?committee|ili\s*metals|stahl\s*und\s*eisen)\b/i.test(`${o.comp || ""} ${o.mat || ""} ${o.partNo || ""}`);
 
-    // 1. Material classification (IMDS recommendations; exempt for committee IDs 423, 18986, 313)
-    if (M.cls && !isCommittee) {
-      const cl = RF && RF.cl[id];
-      if (!o.cls) add("ERROR", "R001 4.4.2.G", wh, "No classification specified");
-      else if (cl && cl["Usable?"] === "No") add("ERROR", "R001 4.4.2.G", wh, `Classification ${id} is not usable per IMDS recommendations`);
+    // (i) & (ii): Classification check ONLY for Materials (never Component, Semi-Component, or Substance)
+    if (o.nodeType === "Material" && !isCommittee) {
+      if (!o.cls) {
+        addIssue("ERROR", "Missing material classification");
+      } else {
+        const cl = RF && RF.cl[id];
+        if (cl && cl["Usable?"] === "No") {
+          addIssue("ERROR", `Classification ${id} not usable per IMDS recommendations`);
+        }
+      }
     }
 
-    // 2. Standard material number mandatory for class 1-4 (exempt for committee materials)
-    if (top >= 1 && top <= 4 && !isCommittee && !o.stdno) {
-      add("ERROR", "CL-03", wh, `Standard material number mandatory for classification ${id} (non-committee material)`);
+    // Standard material number (Class 1-4, exempt for committee materials)
+    if (o.nodeType === "Material" && top >= 1 && top <= 4 && !isCommittee && !o.stdno) {
+      addIssue("ERROR", "Missing standard material number");
     }
 
-    // 3. Symbol check per IMDS recommendations
-    if ((top === 5 || top === 6) && !o.sym) {
-      add("ERROR", "CL-04", wh, `Material symbol missing per IMDS recommendations (class ${id})`);
+    // Symbol check (Materials)
+    if (o.nodeType === "Material" && (top === 5 || top === 6) && !o.sym) {
+      addIssue("ERROR", "Missing material symbol");
     }
 
-    // 4. Norms & standards check
-    if (top >= 1 && top <= 5 && !o.norm) {
-      add("ERROR", "CL-02", wh, `Norm / standard missing for classification ${id}`);
+    // (iii): Norms & standards check (concise only)
+    if (o.nodeType === "Material" && top >= 1 && top <= 5 && !o.norm) {
+      addIssue("ERROR", "Missing norms and standards");
     }
 
-    // 6. Recyclate check (for weight > 5g or when Application Code 72 is used)
+    // Recyclate & Application codes 71 / 72
     const recAns = yn(o.rec || "");
-    if (w > 5 && !recAns) {
-      add("ERROR", "CL-01", wh, `Recyclate question not answered Yes or No (${w} g)`);
+    if (o.nodeType === "Material" && w > 5 && !recAns) {
+      addIssue("ERROR", "Recyclate not answered");
     }
-
-    // 7. Application codes 71 & 72 (and recyclate mandatory for 72)
     const codesFound = new Set();
     if (o.appcode) {
       String(o.appcode).split(/[,;/|\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => codesFound.add(x));
@@ -1861,173 +2005,135 @@ function r2go() {
     });
     codesFound.forEach(code => {
       const cfg = appCodesCfg[code];
-      if (cfg) {
-        if (cfg.requiresRecyclate && !recAns) {
-          add("ERROR", "APP-72", wh, `Application code ${code} requires Recyclate question (Yes/No) to be answered`);
-        } else {
-          add("INFO", "APP-" + code, wh, `Application code ${code} checked${cfg.requiresRecyclate ? " (recyclate answered: " + recAns + ")" : ""}`);
-        }
+      if (cfg && cfg.requiresRecyclate && !recAns) {
+        addIssue("ERROR", `Application code ${code}: recyclate not answered`);
       }
     });
 
-    // Substance & basic portion checks
-    const rs = o.subs.filter(s => s.pct).map(s => rng(s.pct)).filter(Boolean);
-    if (rs.length) {
-      const mid = rs.reduce((t, x) => t + (x[0] + x[1]) / 2, 0);
-      if (Math.abs(mid - 100) > 0.1) add("ERROR", "R001 4.5.1.C", wh, `Substances add up to ${Math.round(mid * 100) / 100}% (must be 100%)`);
-      rs.forEach(x => {
-        if (x[1] > x[0]) {
-          const L = x[0] <= 7.5 ? 3 : x[0] <= 20 ? 5 : 10;
-          if (x[1] - x[0] > L) add("ERROR", "R001 4.5.4.B", wh, `Portion range ${x[0]}-${x[1]} is wider than ${L} points`);
-        }
-      });
+    // (iii): Biocide status — concise only (Not answered / Yes / No / Not applicable)
+    const bioNorm = normalizeBiocideAnswer(o.bio);
+    const hasBiocideSub = o.subs.some(s => {
+      const luRow = LU[s.cas];
+      return luRow && luRow["Track as biocide (CL-07)"] === "Yes";
+    });
+    if (hasBiocideSub || o.bio) {
+      if (!bioNorm) addIssue("ERROR", "Biocides not yet answered");
+      else if (bioNorm === "Yes") addIssue("WARNING", "Biocides: Yes");
+      else if (bioNorm === "No") infoNotes.push("Biocides: No");
+      else infoNotes.push("Biocides: Not applicable");
     }
 
-    let hid = 0;
+    // Polymeric part marking (Components / Semi-Components)
+    if (o.nodeType === "Component" || o.nodeType === "Semi-Component") {
+      if ((w > 100) && yn(o.ppm) !== "Y") {
+        addIssue("ERROR", "Polymeric part marking not answered");
+      }
+      if (M.wt && (o.wt === "" || (w !== null && w <= 0))) {
+        addIssue("ERROR", "Missing or zero weight");
+      }
+    }
+
+    // Background substance checks (Banned, Restricted, Prohibited, Declarable, SVHC, Restriction list) — not clamped in tracker
     o.subs.forEach(s => {
-      const pr = rng(s.pct), pMax = pr ? pr[1] : 0;
-      const H = yn(s.conf) === "Y", W = yn(s.wild) === "Y", row = LU[s.cas];
-      if (H || W) hid += pMax;
-      if (H) {
-        const bad = row && (/^(Banned|Restricted|Declarable)/.test(row["Highest category"]) || row["REACH Candidate (SVHC)"]);
-        add(bad ? "ERROR" : "INFO", "CL-05", wh, `Hidden substance ${s.name || ""} ${s.cas ? "(" + s.cas + ")" : "(no CAS shown)"}${bad ? " is declarable, prohibited or SVHC" : " listed for review"}`);
+      const luRow = LU[s.cas];
+      const pr = rng(s.pct);
+      const pMax = pr ? pr[1] : 0;
+      const limitVal = luRow ? maxLim(luRow) : null;
+      if (luRow && limitVal !== null && pMax > limitVal) {
+        addIssue("WARNING", "Above regulatory threshold in background check");
       }
-      if (row) {
-        const cat = row["Highest category"] || "", sev = /^Banned/.test(cat) ? "ERROR" : /^Restricted/.test(cat) ? "WARNING" : "INFO";
-        const ls = Object.keys(row)
-          .filter(k => !["CAS no.", "Substance name", "Highest category", "Track as biocide (CL-07)"].includes(k) && row[k])
-          .map(k => `${k}: ${row[k]}`)
-          .join("; ");
-        add(sev, "REG", wh, `${s.name || row["Substance name"]} (${s.cas}): ${cat}. ${ls}`);
-        const L = maxLim(row);
-        if (L !== null && pMax > L) add("WARNING", "REG", wh, `Portion ${pMax}% is above the regulatory threshold ${L}% (check exemptions and application code)`);
-        if (row["Track as biocide (CL-07)"] === "Yes") {
-          const a = yn(s.bio);
-          if (a === "") add("ERROR", "CL-07", wh, `Biocide substance ${s.name || ""}: answer not given (open)`);
-          else if (a === "Y") add("WARNING", "CL-07", wh, `Biocide substance ${s.name || ""}: added for biocidal property = Yes (tracked)`);
+    });
+
+    // BOM weight check if optional BOM loaded
+    if (BM && BM.length) {
+      const hk = Object.keys(BM[0] || {});
+      const nmCol = hk.find(x => /^name|part|alias/i.test(x));
+      const wcCol = hk.find(x => /weight|mass/i.test(x));
+      if (nmCol && wcCol) {
+        const bMatch = BM.find(br => sqk(br[nmCol]) === sqk(o.partNo));
+        if (bMatch) {
+          const bw = num(bMatch[wcCol]);
+          if (bw && w !== null && w > 0 && RF) {
+            const band = RF.bd.find(x => bw >= x[0] && bw < x[1]);
+            if (band && (Math.abs(w - bw) / bw) > band[2]) {
+              addIssue("ERROR", "Weight deviation outside allowed limit");
+            }
+          }
         }
       }
-    });
-    if (hid > 10) add("ERROR", "CL-06", wh, `Hidden plus wildcard substances total ${hid}% (above 10%)`);
-    else if (hid === 10) add("WARNING", "CL-06", wh, "Hidden plus wildcard substances total exactly 10%");
-  });
-
-  // 5. Polymeric part marking & customer requirement verification
-  const P = getSelectedCustomer();
-  let custCheckedCount = 0;
-  let custIssueCount = 0;
-  comps.forEach(c => {
-    let pl = 0, ru = 0;
-    c.mats.forEach(o => {
-      const id = clsid(o.cls), w = num(o.wt) || 0;
-      if (/^5\.(1|4|5)(\.|$)/.test(id)) pl += w;
-      else if (/^5\.(2|3)(\.|$)/.test(id)) ru += w;
-    });
-    c.w = c.mats.reduce((t, o) => t + (num(o.wt) || 0), 0);
-    const wh = `${c.mds || ""} / ${c.comp || ""}`;
-    if ((pl > 100 || ru > 200) && yn(c.ppm) !== "Y") {
-      add("ERROR", "CL-08", wh, `Polymeric parts marking ${yn(c.ppm) === "N" ? "answered No" : "not answered"}; plastics ${pl} g (limit 100), rubbers ${ru} g (limit 200)`);
     }
-    if (/^(semi-)?component_?\d+$/i.test(c.comp || "")) add("ERROR", "R001 4.2.1.B", wh, "Default name must be replaced");
-    if (M.wt && c.w <= 0) add("ERROR", "R001 4.2.2.A", wh, "Component weight missing or zero");
 
+    // (v): Customer & 2D drawing check — if part/weight/checklist are clean, display customer/2D drawing result
+    let custStatus = "";
     if (P) {
-      custCheckedCount++;
-      let ok = true;
-      if (P.rx && M.cpn) {
+      let custOk = true;
+      const reasons = [];
+      if (P.rx && o.cpn) {
         try {
-          if (!new RegExp("^(?:" + P.rx + ")$").test(c.cpn || "")) {
-            add("ERROR", "CUST", wh, `Customer part number '${c.cpn || ""}' does not match ${P.name} format (${P.rx})`);
-            ok = false;
+          if (!new RegExp("^(?:" + P.rx + ")$").test(o.cpn)) {
+            custOk = false;
+            reasons.push("part number format mismatch");
           }
         } catch (e) {
-          add("WARNING", "CUST", P.name, "Invalid customer part number pattern: " + e.message);
-          ok = false;
+          custOk = false;
+          reasons.push("invalid part regex");
         }
       }
-      if (P.sc && M.scode && c.scode !== P.sc) {
-        add("ERROR", "CUST", wh, `Supplier code '${c.scode || ""}' differs from expected '${P.sc}'`);
-        ok = false;
+      if (P.sc && o.scode && o.scode !== P.sc) {
+        custOk = false;
+        reasons.push("supplier code mismatch");
       }
-      if (P.id && M.cid && c.cid !== P.id) {
-        add("ERROR", "CUST", wh, `Company ID '${c.cid || ""}' differs from expected '${P.id}'`);
-        ok = false;
+      if (P.id && o.cid && o.cid !== P.id) {
+        custOk = false;
+        reasons.push("company ID mismatch");
       }
-      if (!ok) custIssueCount++;
+      if (P.drw && o.drw && o.drw.toLowerCase() !== P.drw.toLowerCase()) {
+        custOk = false;
+        reasons.push("2D drawing mismatch");
+      }
+      custStatus = custOk
+        ? `${P.name}: Customer & 2D drawing data available / valid`
+        : `${P.name}: Incorrect customer / 2D drawing data (${reasons.join(", ")})`;
+
+      if (!custOk) {
+        addIssue("ERROR", custStatus);
+      }
     }
-  });
-  if (P) {
-    [["cpn", "customer part number"], ["scode", "supplier code"], ["cid", "company ID"]].forEach(([k, t]) => {
-      if (!M[k]) add("WARNING", "CUST", P.name, `No column mapped for ${t}: check skipped`);
-    });
-    if (custCheckedCount > 0 && custIssueCount === 0) {
-      add("INFO", "CUST-OK", P.name, `All ${custCheckedCount} component(s) match ${P.name} customer data in the IMDS report.`);
-    }
-  }
 
-  if (BM && BM.length) {
-    const hk = Object.keys(BM[0] || {}), lv = hk.find(x => x.trim() === "Level"), fnc = hk.find(x => x.trim() === "F/N"), us = hk.find(x => x.trim() === "Usage"), nm = hk.find(x => x.trim() === "Name") || hk.find(x => /^name|part/i.test(x)), wc = hk.find(x => /weight|mass/i.test(x));
-    const ix = new Map(), na = new Map(), co = new Map(), putM = (m, k, v) => { if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
-    comps.forEach(c => [sqk(c.comp), sqk(c.cpn)].forEach(k => { if (k) { putM(ix, k, c); putM(na, noA(k), c); putM(co, core(k), c); } }));
-    const used = new Set();
-    BM.forEach(r => {
-      if (/specification/i.test(String(r[fnc] || ""))) return;
-      if (!(String(r[lv]).trim() === "0" || String(r[us] || "").trim().toLowerCase() === "standard") || !r[nm]) return;
-      const k = sqk(r[nm]);
-      const matched = ix.get(k) || na.get(noA(k)) || co.get(core(k)) || [];
-      if (!matched.length) { add("ERROR", "BOM", String(r[nm]), "BOM part not found in the creation"); return; }
-      const bw = wc ? num(r[wc]) : null;
-      matched.forEach(c => {
-        used.add(c);
-        if (bw && c.w > 0 && RF) {
-          const b = RF.bd.find(x => bw >= x[0] && bw < x[1]), dev = Math.abs(c.w - bw) / bw;
-          if (b && dev > b[2]) add("ERROR", "BOM", String(r[nm]), `Weight ${c.w} g vs BOM ${bw} g: deviation ${(dev * 100).toFixed(1)}%, allowed ${b[2] * 100}%`);
-        }
-      });
-    });
-    comps.forEach(c => { if (!used.has(c)) add("WARNING", "BOM", c.comp, "Creation component not found in the BOM"); });
-  }
+    const sev = hasError ? "ERROR" : (hasWarning ? "WARNING" : "INFO");
+    const detail = issues.length
+      ? [...new Set(issues)].join("; ")
+      : (custStatus || (infoNotes.length ? [...new Set(infoNotes)].join("; ") : "OK"));
 
-  const msgs = [];
-  RL.rows.forEach(r => { const t = g(r, "msg"); if (t) msgs.push({ t, ty: g(r, "typ"), w: g(r, "comp") || g(r, "mds") }); });
-  if (RL.mrows.length) {
-    const h = Object.keys(RL.mrows[0]), tc = h.find(x => /message|text|descr/i.test(x)), yc = h.find(x => /type|sever/i.test(x)), wc = h.find(x => /node|component|material|mds|id/i.test(x));
-    RL.mrows.forEach(r => { if (tc && String(r[tc]).trim()) msgs.push({ t: String(r[tc]).trim(), ty: yc ? String(r[yc]) : "", w: wc ? String(r[wc]) : "" }); });
-  }
-
-  let unk = 0;
-  const TR = [], todayStr = new Date().toLocaleDateString("en-CA");
-  msgs.forEach(m => {
-    let b = null;
-    (RF ? RF.ms : []).forEach(c => { if (c.rx && c.rx.test(m.t) && (!b || c.len > b.len)) b = c; });
-    const sev = /error/i.test(m.ty) ? "ERROR" : /warn/i.test(m.ty) ? "WARNING" : (b && b.sev) || "WARNING";
-    if (!b) unk++;
-    add(sev, "CL-09", m.w, m.t + (b ? "" : (RF ? " (not in the catalogue)" : "")));
-    TR.push({
-      "Run date": todayStr, "MDS ID / version": "", "Node (path)": m.w, Category: "",
-      Message: m.t, Type: sev, "Msg ID (from catalogue)": b ? b.id : "unknown",
-      "Source (IMDS report or own check)": "IMDS report", "First seen": todayStr,
-      Status: "Open", Owner: "", "Fix applied": "", "Fixed date": "", Comment: ""
+    FD.push({
+      sev,
+      partNo: o.partNo,
+      nodeType: o.nodeType,
+      detail
     });
   });
 
   const ord = { ERROR: 0, WARNING: 1, INFO: 2 };
   FD.sort((a, b) => ord[a.sev] - ord[b.sev]);
+  const TR = FD.map(x => ({
+    "Part Number": x.partNo,
+    "Node Type": x.nodeType,
+    "Status": x.sev,
+    "Finding": x.detail
+  }));
   window.R2 = { FD, TR };
   const n = s => FD.filter(x => x.sev === s).length;
 
   $("r2o").innerHTML = `
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold text-red-600 dark:text-red-400">${n("ERROR")}</div><div class="text-xs text-slate-500 mt-0.5">Errors</div></div>
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold text-amber-600 dark:text-amber-400">${n("WARNING")}</div><div class="text-xs text-slate-500 mt-0.5">Warnings</div></div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold text-slate-700 dark:text-slate-300">${n("INFO")}</div><div class="text-xs text-slate-500 mt-0.5">Info / Verified</div></div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold">${unk}</div><div class="text-xs text-slate-500 mt-0.5">Unknown messages</div></div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold">${comps.size}</div><div class="text-xs text-slate-500 mt-0.5">Components</div></div>
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold">${mats.size}</div><div class="text-xs text-slate-500 mt-0.5">Materials</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold text-emerald-700 dark:text-emerald-400">${n("INFO")}</div><div class="text-xs text-slate-500 mt-0.5">OK / Verified</div></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 text-center shadow-sm"><div class="text-xl font-bold">${FD.length}</div><div class="text-xs text-slate-500 mt-0.5">Part Numbers (1 Row Each)</div></div>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 px-4 py-3">
       <span class="text-xs sm:text-sm font-semibold text-emerald-900 dark:text-emerald-200">
-        Checklist complete (${FD.length} item${FD.length === 1 ? "" : "s"} evaluated) — ready to download.
+        Checklist complete (${FD.length} part${FD.length === 1 ? "" : "s"}, one row per part number) — ready to download.
       </span>
       <button id="r2d" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
         Download Checklist Report (.xlsx)
@@ -2038,32 +2144,32 @@ function r2go() {
         <table class="w-full text-left text-xs sm:text-sm">
           <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
             <tr>
-              <th class="px-3 py-3">Severity</th>
-              <th class="px-3 py-3">Rule / Check</th>
-              <th class="px-3 py-3">Node / Location</th>
-              <th class="px-3 py-3">Finding Detail</th>
+              <th class="px-3 py-3">Part Number</th>
+              <th class="px-3 py-3">Node Type</th>
+              <th class="px-3 py-3">Status</th>
+              <th class="px-3 py-3">Finding</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
             ${FD.slice(0, 200).map(x => `
               <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap">${esc(x.partNo)}</td>
+                <td class="px-3 py-2.5 text-xs font-medium whitespace-nowrap">${esc(x.nodeType)}</td>
                 <td class="px-3 py-2.5 whitespace-nowrap">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${x.sev === "ERROR" ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300" : x.sev === "WARNING" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"}">${x.sev}</span>
                 </td>
-                <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap">${esc(x.id)}</td>
-                <td class="px-3 py-2.5 text-xs font-medium">${esc(x.where)}</td>
-                <td class="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">${esc(x.d)}</td>
+                <td class="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">${esc(x.detail)}</td>
               </tr>`).join("")}
           </tbody>
         </table>
       </div>
-      ${FD.length > 200 ? `<div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">Showing first 200 of ${FD.length} findings. Download the Excel workbook for all findings.</div>` : ""}
+      ${FD.length > 200 ? `<div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">Showing first 200 of ${FD.length} rows. Download the Excel workbook for all rows.</div>` : ""}
     </div>`;
 
   $("r2d").onclick = () => {
     const san = a => a.map(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, xlSafe(v)])));
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(san(FD.map(x => ({ Severity: x.sev, Check: x.id, Where: x.where, Detail: x.d })))), "Findings");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(san(FD.map(x => ({ "Part Number": x.partNo, "Node Type": x.nodeType, "Status": x.sev, "Finding": x.detail })))), "Findings");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(san(TR.length ? TR : [{}])), "Message tracker");
     XLSX.writeFile(wb, "Regulation_check_result.xlsx");
     showToast("Downloaded Regulation_check_result.xlsx");
@@ -2072,19 +2178,19 @@ function r2go() {
 
 function loadDemoMod2() {
   const rows = [
-    { "MDS ID": "991024 / 1.0", Component: "Housing", "Customer part number": "A123", "Supplier code": "999", "Company ID": "1045", Material: "PA66-GF30", Classification: "5.1.a filled Thermoplastics", "Weight (g)": "120", Substance: "Polyamide", CAS: "32131-17-2", "Portion %": "70", "Application code": "72", "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "", "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "", "Message": "" },
-    { "MDS ID": "", Component: "", "Customer part number": "", "Supplier code": "", "Company ID": "", Material: "", Classification: "", "Weight (g)": "", Substance: "Hidden filler", CAS: "", "Portion %": "12", "Application code": "71", "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "", "Parts marking answer": "", "Confidential": "Yes", "Wildcard": "", "Biocide answer": "", "Message": "" },
-    { "MDS ID": "", Component: "", "Customer part number": "", "Supplier code": "", "Company ID": "423", Material: "Steel grade", Classification: "1.1 Steel", "Weight (g)": "50", Substance: "Iron", CAS: "7439-89-6", "Portion %": "18", "Application code": "", "Recyclate answer": "Yes", "Norm": "EN 10025", "Std material number": "", "Symbol": "", "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "", "Message": "" }
+    { "Part number": "566477", "MDS ID": "566477 / 1.0", "Component": "566477", "Weight (g)": "250", "Parts marking answer": "Yes", "Application code": "71", "Biocide answer": "No" },
+    { "Part number": "674789", "MDS ID": "566477 / 1.0", "Component": "566477", "Material": "674789", "Classification": "1.1 Steel", "Weight (g)": "180", "Norm": "", "Std material number": "1.4301", "Recyclate answer": "Yes", "Application code": "71", "Biocide answer": "" },
+    { "Part number": "5748836", "MDS ID": "5748836 / 1.0", "Component": "5748836", "Customer part number": "5748836", "Supplier code": "104928", "Company ID": "54321", "2D drawing": "DRW-2D-101 Rev B", "Weight (g)": "95", "Parts marking answer": "Yes", "Application code": "71", "Biocide answer": "No" }
   ];
   RL = { rows, mrows: [], msName: "" };
   setupMapping(rows);
-  $("r2n2").textContent = "Sample_IMDS_Creation_Report.xlsx (3 rows)";
+  $("r2n2").textContent = "Sample_Parts_566477_674789_5748836.xlsx (3 parts)";
   r2go();
-  showToast("Sample IMDS creation report audited.");
+  showToast("Sample parts audited (one row per part number).");
 }
 
 // =========================================================================
-// MODULE 3: CUSTOMER REQUIREMENTS
+// MODULE 3: CUSTOMER & 2D DRAWING REQUIREMENTS
 // =========================================================================
 function getCustomers() {
   try {
@@ -2115,7 +2221,7 @@ function renderCustomers() {
   const list = getCustomers();
   const body = $("custTableBody");
   if (!list.length) {
-    body.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-500">No customer requirements saved yet. Add one above.</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-xs text-slate-500">No customer requirements saved yet. Add one above.</td></tr>`;
     return;
   }
   body.innerHTML = list.map((c, idx) => `
@@ -2123,6 +2229,7 @@ function renderCustomers() {
       <td class="px-4 py-3 font-semibold">${esc(c.name)}</td>
       <td class="px-4 py-3 font-mono text-xs">${esc(c.sc || "-")}</td>
       <td class="px-4 py-3 font-mono text-xs">${esc(c.id || "-")}</td>
+      <td class="px-4 py-3 font-mono text-xs">${esc(c.drw || "-")}</td>
       <td class="px-4 py-3 font-mono text-xs">${esc(c.rx || "-")}</td>
       <td class="px-4 py-3 text-right">
         <button type="button" onclick="deleteCustomer(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 transition">
@@ -2144,6 +2251,7 @@ $("custForm").addEventListener("submit", e => {
   const name = $("cu_n").value.trim();
   const sc = $("cu_s").value.trim();
   const id = $("cu_i").value.trim();
+  const drw = $("cu_d").value.trim();
   const rx = $("cu_p").value.trim();
   const errEl = $("cu_err");
   if (!name) return;
@@ -2157,7 +2265,7 @@ $("custForm").addEventListener("submit", e => {
   errEl.classList.add("hidden");
   const list = getCustomers();
   const existingIdx = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
-  const entry = { name, sc, id, rx };
+  const entry = { name, sc, id, drw, rx };
   if (existingIdx >= 0) list[existingIdx] = entry;
   else list.push(entry);
   saveCustomers(list);

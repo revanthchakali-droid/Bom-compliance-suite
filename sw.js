@@ -1,4 +1,4 @@
-const CACHE_NAME = "bom-compliance-v2-1";
+const CACHE_NAME = "bom-compliance-v2-0";
 const STATIC_ASSETS = ["./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
