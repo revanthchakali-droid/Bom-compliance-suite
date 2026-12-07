@@ -408,7 +408,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-bold">Regulation Checklist &amp; IMDS Verification</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">Identifies each part number as <strong>Component</strong>, <strong>Semi-Component</strong>, <strong>Material</strong>, or <strong>Substance</strong> per IMDS recommendations, checks classification only on materials (exempt for Committee IDs 423 / 18986 / 313), checks std. material no. (Class 1–4, exempt for committee), symbol, norms &amp; standards, recyclate, polymeric marking, and App Codes 71 &amp; 72, and outputs <strong>one row per part number</strong>. Substance lists (Banned, Restricted, Prohibited, Declarable, SVHC, Restricted) are checked in the background.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Identifies each part number as <strong>Component</strong>, <strong>Semi-Component</strong>, <strong>Material</strong>, or <strong>Substance</strong> per IMDS recommendations, checks classification only on materials (exempt for Committee IDs 423 / 18986 / 313), checks std. material no. (Class 1–4, exempt for committee), symbol, norms &amp; standards, recyclate, polymeric marking, and All Application Codes (incl. 71 &amp; 72), and outputs <strong>one row per part number</strong>. Substance lists (Banned, Restricted, Prohibited, Declarable, SVHC, Restricted) are checked in the background.</p>
           </div>
           <button onclick="loadDemoMod2()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
             Load Sample Report
@@ -550,78 +550,500 @@
 {
   "appVersion": "v2.0",
   "v": "2026-12-07 (v2.0)",
-  "committeeIds": ["423", "18986", "313"],
+  "committeeIds": [
+    "423",
+    "18986",
+    "313"
+  ],
   "appCodes": {
-    "71": {"code": "71", "requiresRecyclate": false, "note": "Application Code 71"},
-    "72": {"code": "72", "requiresRecyclate": true, "note": "Application Code 72 requires recyclate question answered"}
+    "1": {
+      "code": "1",
+      "requiresRecyclate": false,
+      "category": "Lead",
+      "note": "Lead as an alloying element in steel (up to 0.35% by weight)"
+    },
+    "2": {
+      "code": "2",
+      "requiresRecyclate": false,
+      "category": "Lead",
+      "note": "Lead as an alloying element in aluminium (up to 0.4% by weight)"
+    },
+    "3": {
+      "code": "3",
+      "requiresRecyclate": false,
+      "category": "Lead",
+      "note": "Lead as an alloying element in copper alloy (up to 4% by weight)"
+    },
+    "4": {
+      "code": "4",
+      "requiresRecyclate": false,
+      "category": "Lead",
+      "note": "Lead in bearing shells and bushes"
+    },
+    "5": {
+      "code": "5",
+      "requiresRecyclate": false,
+      "category": "Lead",
+      "note": "Lead in certain automotive components/applications"
+    },
+    "6": {
+      "code": "6",
+      "requiresRecyclate": false,
+      "category": "Lead",
+      "note": "Lead in solders / electrical & electronic applications"
+    },
+    "7": {
+      "code": "7",
+      "requiresRecyclate": false,
+      "category": "Lead",
+      "note": "Lead in vulcanizing / stabilizers / sealants"
+    },
+    "8": {
+      "code": "8",
+      "requiresRecyclate": false,
+      "category": "Lead",
+      "note": "Lead in wheel balancing weights / coatings"
+    },
+    "10": {
+      "code": "10",
+      "requiresRecyclate": false,
+      "category": "Cadmium",
+      "note": "Cadmium application code"
+    },
+    "11": {
+      "code": "11",
+      "requiresRecyclate": false,
+      "category": "Cadmium",
+      "note": "Cadmium in batteries / electrical contacts"
+    },
+    "20": {
+      "code": "20",
+      "requiresRecyclate": false,
+      "category": "Mercury",
+      "note": "Mercury application code"
+    },
+    "30": {
+      "code": "30",
+      "requiresRecyclate": false,
+      "category": "Chromium VI",
+      "note": "Chromium VI corrosion protection / conversion coating"
+    },
+    "31": {
+      "code": "31",
+      "requiresRecyclate": false,
+      "category": "Chromium VI",
+      "note": "Chromium VI in absorption refrigerators"
+    },
+    "71": {
+      "code": "71",
+      "requiresRecyclate": false,
+      "category": "Recyclate / Material",
+      "note": "Application Code 71 verified"
+    },
+    "72": {
+      "code": "72",
+      "requiresRecyclate": true,
+      "category": "Recyclate / Aluminium",
+      "note": "Application Code 72 requires recyclate question answered"
+    },
+    "76": {
+      "code": "76",
+      "requiresRecyclate": false,
+      "category": "ELV / Application",
+      "note": "Application Code 76 verified"
+    },
+    "77": {
+      "code": "77",
+      "requiresRecyclate": false,
+      "category": "ELV / Application",
+      "note": "Application Code 77 verified"
+    },
+    "78": {
+      "code": "78",
+      "requiresRecyclate": false,
+      "category": "ELV / Application",
+      "note": "Application Code 78 verified"
+    }
   },
   "lu": {
-    "7439-92-1": {"Substance name": "Lead", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "63", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)", "Battery limit": "Portable batteries: max 0.01%; vehicle batteries: max 0.1%"},
-    "7440-43-9": {"Substance name": "Cadmium", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "23", "RoHS limit": "0.01% (Annex II)", "ELV limit": "0.01% (Reg 2026/1738 Annex IV)", "Battery limit": "Portable batteries: max 0.002%; EV/SLI: max 0.01%"},
-    "7439-97-6": {"Substance name": "Mercury", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Annex XVII entries": "18a", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)", "Battery limit": "Max 0.0005% mercury metal by weight"},
-    "18540-29-9": {"Substance name": "Chromium VI (Hexavalent chromium)", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Annex XIV (authorisation)": "Entry 16", "REACH Annex XVII entries": "47", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)", "Battery limit": "Max 0.1% in homogeneous material"},
-    "117-81-7": {"Substance name": "Bis(2-ethylhexyl) phthalate (DEHP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 4", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
-    "85-68-7": {"Substance name": "Benzyl butyl phthalate (BBP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 5", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
-    "84-74-2": {"Substance name": "Dibutyl phthalate (DBP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 6", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
-    "84-69-5": {"Substance name": "Diisobutyl phthalate (DIBP)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XIV (authorisation)": "Entry 7", "REACH Annex XVII entries": "51", "RoHS limit": "0.1% (Annex II)"},
-    "59536-65-1": {"Substance name": "Polybrominated biphenyls (PBB)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Annex XVII entries": "8", "RoHS limit": "0.1% (Annex II)"},
-    "1163-19-5": {"Substance name": "Decabromodiphenyl ether (decaBDE)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "67", "RoHS limit": "0.1% (Annex II)"},
-    "335-67-1": {"Substance name": "Perfluorooctanoic acid (PFOA)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "PFAS": "0.025 mg/kg: EU POPs Regulation"},
-    "1763-23-1": {"Substance name": "Perfluorooctane sulfonic acid (PFOS)", "Highest category": "Banned / prohibited", "GADSL class": "P", "PFAS": "0.025 mg/kg: EU POPs Regulation"},
-    "355-46-4": {"Substance name": "Perfluorohexane sulfonic acid (PFHxS)", "Highest category": "Banned / prohibited", "GADSL class": "P", "REACH Candidate (SVHC)": "Yes", "PFAS": "0.025 mg/kg: EU POPs Regulation"},
-    "375-95-1": {"Substance name": "Perfluorononanoic acid (PFNA)", "Highest category": "Restricted or conditional", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "68", "PFAS": "0.025 mg/kg: REACH Annex XVII entry 68"},
-    "307-24-4": {"Substance name": "Undecafluorohexanoic acid (PFHxA)", "Highest category": "Restricted or conditional", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "79", "PFAS": "0.025 mg/kg: REACH Annex XVII entry 79"},
-    "10043-35-3": {"Substance name": "Boric acid", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes", "Biocide (BPR) status": "Approved (PT08)", "Track as biocide (CL-07)": "Yes"},
-    "1303-96-4": {"Substance name": "Disodium tetraborate, anhydrous", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes", "Biocide (BPR) status": "Approved (PT08)", "Track as biocide (CL-07)": "Yes"},
-    "2634-33-5": {"Substance name": "1,2-benzisothiazol-3(2H)-one (BIT)", "Highest category": "Declarable", "GADSL class": "D", "Biocide (BPR) status": "Approved (PT06, PT09)", "Track as biocide (CL-07)": "Yes"},
-    "2682-20-4": {"Substance name": "2-methylisothiazol-3(2H)-one (MIT)", "Highest category": "Declarable", "GADSL class": "D", "Biocide (BPR) status": "Approved (PT06, PT11)", "Track as biocide (CL-07)": "Yes"},
-    "80-05-7": {"Substance name": "Bisphenol A (BPA)", "Highest category": "Restricted or conditional", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes", "REACH Annex XVII entries": "66"},
-    "1317-36-8": {"Substance name": "Lead monoxide (lead oxide)", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"},
-    "12060-00-3": {"Substance name": "Lead titanium trioxide", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"},
-    "12626-81-2": {"Substance name": "Lead titanium zirconium oxide", "Highest category": "Banned / prohibited", "GADSL class": "D/P", "REACH Candidate (SVHC)": "Yes", "RoHS limit": "0.1% (Annex II)", "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"},
-    "7440-48-4": {"Substance name": "Cobalt", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes"},
-    "110-54-3": {"Substance name": "n-Hexane", "Highest category": "Declarable", "GADSL class": "D", "REACH Candidate (SVHC)": "Yes"}
+    "7439-92-1": {
+      "Substance name": "Lead",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "D/P",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XVII entries": "63",
+      "RoHS limit": "0.1% (Annex II)",
+      "ELV limit": "0.1% (Reg 2026/1738 Annex IV)",
+      "Battery limit": "Portable batteries: max 0.01%; vehicle batteries: max 0.1%"
+    },
+    "7440-43-9": {
+      "Substance name": "Cadmium",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "D/P",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XVII entries": "23",
+      "RoHS limit": "0.01% (Annex II)",
+      "ELV limit": "0.01% (Reg 2026/1738 Annex IV)",
+      "Battery limit": "Portable batteries: max 0.002%; EV/SLI: max 0.01%"
+    },
+    "7439-97-6": {
+      "Substance name": "Mercury",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "D/P",
+      "REACH Annex XVII entries": "18a",
+      "RoHS limit": "0.1% (Annex II)",
+      "ELV limit": "0.1% (Reg 2026/1738 Annex IV)",
+      "Battery limit": "Max 0.0005% mercury metal by weight"
+    },
+    "18540-29-9": {
+      "Substance name": "Chromium VI (Hexavalent chromium)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "D/P",
+      "REACH Annex XIV (authorisation)": "Entry 16",
+      "REACH Annex XVII entries": "47",
+      "RoHS limit": "0.1% (Annex II)",
+      "ELV limit": "0.1% (Reg 2026/1738 Annex IV)",
+      "Battery limit": "Max 0.1% in homogeneous material"
+    },
+    "117-81-7": {
+      "Substance name": "Bis(2-ethylhexyl) phthalate (DEHP)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "P",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XIV (authorisation)": "Entry 4",
+      "REACH Annex XVII entries": "51",
+      "RoHS limit": "0.1% (Annex II)"
+    },
+    "85-68-7": {
+      "Substance name": "Benzyl butyl phthalate (BBP)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "P",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XIV (authorisation)": "Entry 5",
+      "REACH Annex XVII entries": "51",
+      "RoHS limit": "0.1% (Annex II)"
+    },
+    "84-74-2": {
+      "Substance name": "Dibutyl phthalate (DBP)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "P",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XIV (authorisation)": "Entry 6",
+      "REACH Annex XVII entries": "51",
+      "RoHS limit": "0.1% (Annex II)"
+    },
+    "84-69-5": {
+      "Substance name": "Diisobutyl phthalate (DIBP)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "P",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XIV (authorisation)": "Entry 7",
+      "REACH Annex XVII entries": "51",
+      "RoHS limit": "0.1% (Annex II)"
+    },
+    "59536-65-1": {
+      "Substance name": "Polybrominated biphenyls (PBB)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "P",
+      "REACH Annex XVII entries": "8",
+      "RoHS limit": "0.1% (Annex II)"
+    },
+    "1163-19-5": {
+      "Substance name": "Decabromodiphenyl ether (decaBDE)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "P",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XVII entries": "67",
+      "RoHS limit": "0.1% (Annex II)"
+    },
+    "335-67-1": {
+      "Substance name": "Perfluorooctanoic acid (PFOA)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "P",
+      "REACH Candidate (SVHC)": "Yes",
+      "PFAS": "0.025 mg/kg: EU POPs Regulation"
+    },
+    "1763-23-1": {
+      "Substance name": "Perfluorooctane sulfonic acid (PFOS)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "P",
+      "PFAS": "0.025 mg/kg: EU POPs Regulation"
+    },
+    "355-46-4": {
+      "Substance name": "Perfluorohexane sulfonic acid (PFHxS)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "P",
+      "REACH Candidate (SVHC)": "Yes",
+      "PFAS": "0.025 mg/kg: EU POPs Regulation"
+    },
+    "375-95-1": {
+      "Substance name": "Perfluorononanoic acid (PFNA)",
+      "Highest category": "Restricted or conditional",
+      "GADSL class": "D/P",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XVII entries": "68",
+      "PFAS": "0.025 mg/kg: REACH Annex XVII entry 68"
+    },
+    "307-24-4": {
+      "Substance name": "Undecafluorohexanoic acid (PFHxA)",
+      "Highest category": "Restricted or conditional",
+      "GADSL class": "D/P",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XVII entries": "79",
+      "PFAS": "0.025 mg/kg: REACH Annex XVII entry 79"
+    },
+    "10043-35-3": {
+      "Substance name": "Boric acid",
+      "Highest category": "Declarable",
+      "GADSL class": "D",
+      "REACH Candidate (SVHC)": "Yes",
+      "Biocide (BPR) status": "Approved (PT08)",
+      "Track as biocide (CL-07)": "Yes"
+    },
+    "1303-96-4": {
+      "Substance name": "Disodium tetraborate, anhydrous",
+      "Highest category": "Declarable",
+      "GADSL class": "D",
+      "REACH Candidate (SVHC)": "Yes",
+      "Biocide (BPR) status": "Approved (PT08)",
+      "Track as biocide (CL-07)": "Yes"
+    },
+    "2634-33-5": {
+      "Substance name": "1,2-benzisothiazol-3(2H)-one (BIT)",
+      "Highest category": "Declarable",
+      "GADSL class": "D",
+      "Biocide (BPR) status": "Approved (PT06, PT09)",
+      "Track as biocide (CL-07)": "Yes"
+    },
+    "2682-20-4": {
+      "Substance name": "2-methylisothiazol-3(2H)-one (MIT)",
+      "Highest category": "Declarable",
+      "GADSL class": "D",
+      "Biocide (BPR) status": "Approved (PT06, PT11)",
+      "Track as biocide (CL-07)": "Yes"
+    },
+    "80-05-7": {
+      "Substance name": "Bisphenol A (BPA)",
+      "Highest category": "Restricted or conditional",
+      "GADSL class": "D",
+      "REACH Candidate (SVHC)": "Yes",
+      "REACH Annex XVII entries": "66"
+    },
+    "1317-36-8": {
+      "Substance name": "Lead monoxide (lead oxide)",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "D/P",
+      "REACH Candidate (SVHC)": "Yes",
+      "RoHS limit": "0.1% (Annex II)",
+      "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"
+    },
+    "12060-00-3": {
+      "Substance name": "Lead titanium trioxide",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "D/P",
+      "REACH Candidate (SVHC)": "Yes",
+      "RoHS limit": "0.1% (Annex II)",
+      "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"
+    },
+    "12626-81-2": {
+      "Substance name": "Lead titanium zirconium oxide",
+      "Highest category": "Banned / prohibited",
+      "GADSL class": "D/P",
+      "REACH Candidate (SVHC)": "Yes",
+      "RoHS limit": "0.1% (Annex II)",
+      "ELV limit": "0.1% (Reg 2026/1738 Annex IV)"
+    },
+    "7440-48-4": {
+      "Substance name": "Cobalt",
+      "Highest category": "Declarable",
+      "GADSL class": "D",
+      "REACH Candidate (SVHC)": "Yes"
+    },
+    "110-54-3": {
+      "Substance name": "n-Hexane",
+      "Highest category": "Declarable",
+      "GADSL class": "D",
+      "REACH Candidate (SVHC)": "Yes"
+    }
   },
   "ms": [
-    ["M001", "ERROR", "Weight needs to be higher than zero"],
-    ["M002", "ERROR", "No symbol specified"],
-    ["M003", "ERROR", "This Classification can not be used"],
-    ["M004", "ERROR", "default name"],
-    ["M005", "ERROR", "Range of portion may not exceed"],
-    ["M006", "ERROR", "No classification specified"],
-    ["M007", "ERROR", "Polymeric parts marking question has not been answered"],
-    ["M008", "ERROR", "requires polymeric parts marking question to be answered"],
-    ["M009", "ERROR", "More than 10% not specified"],
-    ["M010", "ERROR", "must not be marked as confidential"],
-    ["M011", "ERROR", "Substance wildcards must not be marked"],
-    ["M012", "ERROR", "Recyclate question must be answered"],
-    ["M013", "ERROR", "Applications have to be selected"],
-    ["M014", "ERROR", "regulatory information is missing"],
-    ["M015", "WARNING", "regulatory information is incomplete"],
-    ["M016", "ERROR", "Sum of fixed values and range values"],
-    ["M017", "WARNING", "10 years ago"],
-    ["M018", "ERROR", "Preliminary MDSs can only be referenced"],
-    ["M019", "ERROR", "Deviation must not exceed"]
+    [
+      "M001",
+      "ERROR",
+      "Weight needs to be higher than zero"
+    ],
+    [
+      "M002",
+      "ERROR",
+      "No symbol specified"
+    ],
+    [
+      "M003",
+      "ERROR",
+      "This Classification can not be used"
+    ],
+    [
+      "M004",
+      "ERROR",
+      "default name"
+    ],
+    [
+      "M005",
+      "ERROR",
+      "Range of portion may not exceed"
+    ],
+    [
+      "M006",
+      "ERROR",
+      "No classification specified"
+    ],
+    [
+      "M007",
+      "ERROR",
+      "Polymeric parts marking question has not been answered"
+    ],
+    [
+      "M008",
+      "ERROR",
+      "requires polymeric parts marking question to be answered"
+    ],
+    [
+      "M009",
+      "ERROR",
+      "More than 10% not specified"
+    ],
+    [
+      "M010",
+      "ERROR",
+      "must not be marked as confidential"
+    ],
+    [
+      "M011",
+      "ERROR",
+      "Substance wildcards must not be marked"
+    ],
+    [
+      "M012",
+      "ERROR",
+      "Recyclate question must be answered"
+    ],
+    [
+      "M013",
+      "ERROR",
+      "Applications have to be selected"
+    ],
+    [
+      "M014",
+      "ERROR",
+      "regulatory information is missing"
+    ],
+    [
+      "M015",
+      "WARNING",
+      "regulatory information is incomplete"
+    ],
+    [
+      "M016",
+      "ERROR",
+      "Sum of fixed values and range values"
+    ],
+    [
+      "M017",
+      "WARNING",
+      "10 years ago"
+    ],
+    [
+      "M018",
+      "ERROR",
+      "Preliminary MDSs can only be referenced"
+    ],
+    [
+      "M019",
+      "ERROR",
+      "Deviation must not exceed"
+    ]
   ],
   "cl": {
-    "1": "No", "1.1": "Yes", "1.1.1": "Yes", "1.1.2": "Yes", "1.2": "Yes",
-    "2": "No", "2.1": "Yes", "2.1.1": "Yes", "2.1.2": "Yes", "2.2": "Yes",
-    "3": "No", "3.1": "Yes", "3.2": "Yes", "3.3": "Yes", "3.4": "Yes", "3.5": "Yes",
-    "4": "No", "4.1": "Yes", "4.2": "Yes",
-    "5": "No", "5.1": "No", "5.1.a": "Yes", "5.1.b": "Yes", "5.2": "Yes", "5.3": "Yes",
-    "5.4": "No", "5.4.1": "Yes", "5.4.2": "Yes", "5.4.3": "Yes", "5.5": "No", "5.5.1": "Yes", "5.5.2": "Yes",
-    "6": "No", "6.1": "Yes", "6.2": "Yes", "6.3": "Yes",
-    "7": "No", "7.1": "Yes", "7.2": "Yes", "7.3": "Yes",
-    "8": "No", "8.1": "Yes", "8.2": "Yes",
-    "9": "No", "9.1": "Yes", "9.2": "Yes", "9.3": "Yes", "9.4": "Yes"
+    "1": "No",
+    "1.1": "Yes",
+    "1.1.1": "Yes",
+    "1.1.2": "Yes",
+    "1.2": "Yes",
+    "2": "No",
+    "2.1": "Yes",
+    "2.1.1": "Yes",
+    "2.1.2": "Yes",
+    "2.2": "Yes",
+    "3": "No",
+    "3.1": "Yes",
+    "3.2": "Yes",
+    "3.3": "Yes",
+    "3.4": "Yes",
+    "3.5": "Yes",
+    "4": "No",
+    "4.1": "Yes",
+    "4.2": "Yes",
+    "5": "No",
+    "5.1": "No",
+    "5.1.a": "Yes",
+    "5.1.b": "Yes",
+    "5.2": "Yes",
+    "5.3": "Yes",
+    "5.4": "No",
+    "5.4.1": "Yes",
+    "5.4.2": "Yes",
+    "5.4.3": "Yes",
+    "5.5": "No",
+    "5.5.1": "Yes",
+    "5.5.2": "Yes",
+    "6": "No",
+    "6.1": "Yes",
+    "6.2": "Yes",
+    "6.3": "Yes",
+    "7": "No",
+    "7.1": "Yes",
+    "7.2": "Yes",
+    "7.3": "Yes",
+    "8": "No",
+    "8.1": "Yes",
+    "8.2": "Yes",
+    "9": "No",
+    "9.1": "Yes",
+    "9.2": "Yes",
+    "9.3": "Yes",
+    "9.4": "Yes"
   },
   "bd": [
-    [0, 1, 1.0],
-    [1, 100, 0.1],
-    [100, 1000, 0.05],
-    [1000, 10000, 0.02],
-    [10000, 100000, 0.01],
-    [100000, 1e18, 0.005]
+    [
+      0,
+      1,
+      1.0
+    ],
+    [
+      1,
+      100,
+      0.1
+    ],
+    [
+      100,
+      1000,
+      0.05
+    ],
+    [
+      1000,
+      10000,
+      0.02
+    ],
+    [
+      10000,
+      100000,
+      0.01
+    ],
+    [
+      100000,
+      1e+18,
+      0.005
+    ]
   ]
 }
 </script>
@@ -1099,9 +1521,19 @@ const keyNorm = v => String(v ?? "").replace(/\u00a0/g, " ").trim().toUpperCase(
 const sq = v => keyNorm(v).replace(/\s/g, "");
 const noA = v => /^A\d/.test(v) ? v.slice(1) : v;
 const core = v => {
-  const x = v.replace(/[_\-.]\d{1,3}$/, "").replace(/[^A-Z0-9]/g, "");
-  const m = x.match(/\d{5,}/g);
-  return m ? m.sort((a, b) => b.length - a.length)[0] : null;
+  const cleaned = String(v || "")
+    .replace(/^(?:DRW|DWG|PART|PN|MAT)[_\-.\s]*/i, "")
+    .replace(/[_\-.]\d{1,4}$/, "")
+    .replace(/[_\-.][A-Z0-9]{1,3}$/, "");
+  const x = cleaned.replace(/[^A-Z0-9]/g, "");
+  const m = x.match(/[A-Z0-9]{5,}/g);
+  if (m) {
+    const numOnly = m.filter(t => /\d{4,}/.test(t));
+    if (numOnly.length) return numOnly.sort((a, b) => b.length - a.length)[0];
+    return m.sort((a, b) => b.length - a.length)[0];
+  }
+  const fallback = String(v || "").replace(/[^A-Z0-9]/g, "");
+  return fallback.length >= 4 ? fallback : null;
 };
 
 function parseDate(s) {
@@ -1333,7 +1765,7 @@ function go() {
     const partName = r[B.nm];
     if (!String(partName || "").trim()) return;
 
-    const all0 = hasDirectSupplierCol ? find(partName).filter(x => x._t === "Exact") : find(partName);
+    const all0 = find(partName);
     const se = hasDirectSupplierCol
       ? buildSupplierEntriesFromText(r[B.sup])
       : (S ? sfind(partName) : null);
@@ -1517,7 +1949,7 @@ const R2F = [
   ["rec", "Recyclate answer", /recyclate/i],
   ["ppm", "Parts marking answer", /parts?.?marking/i],
   ["bio", "Biocide answer", /biocid/i],
-  ["appcode", "Application code (71/72)", /appl.*code|application/i],
+  ["appcode", "Application code (all)", /appl.*code|application/i],
   ["conf", "Confidential", /confiden|hidden/i],
   ["wild", "Wildcard", /wildcard|joker/i],
   ["norm", "Norm / standard", /norm|standard/i],
@@ -1705,15 +2137,16 @@ async function parsePdfReport(file) {
       });
   }
 
-  let mdsId = "", comp = "", mat = "", cls = "", wt = "", cpn = "", scode = "", cid = "", appcode = "", drw = "";
+  let mdsId = "", comp = "", mat = "", cls = "", wt = "", cpn = "", scode = "", cid = "", appcode = "", drw = "", norm = "", stdno = "", sym = "", rec = "", ppm = "", bio = "";
   const rows = [];
   const isHeaderNoise = s => /part\/item\s*no|item-\s*\/mat\.-no|material-no\.|cas\s*no\.|portion\s*\(%\)|substance\s*name|tree\s*level/i.test(s);
 
   lines.forEach(line => {
+    if (isHeaderNoise(line)) return;
     const mdsMatch = line.match(/\b(\d{5,9}\s*\/\s*\d+(?:\.\d+)?)\b/);
     if (mdsMatch) mdsId = mdsMatch[1].replace(/\s+/g, " ");
     const cpnMatch = line.match(/(?:customer\s*part\s*(?:no\.?|number)?|part\s*no\.?)\s*[:\-]\s*([A-Z0-9._-]{3,})/i);
-    if (cpnMatch && !isHeaderNoise(cpnMatch[1])) cpn = cpnMatch[1];
+    if (cpnMatch) cpn = cpnMatch[1];
     const scMatch = line.match(/supplier\s*code\s*[:\-]\s*([A-Z0-9._-]{2,})/i);
     if (scMatch) scode = scMatch[1];
     const cidMatch = line.match(/(?:company\s*id|org\s*unit|id-no\.?)\s*[:\-]\s*\[?(\d{3,10})\]?/i);
@@ -1722,72 +2155,69 @@ async function parsePdfReport(file) {
     if (drwMatch) drw = drwMatch[1].trim();
     const appMatch = line.match(/(?:application\s*code|app\.?\s*code)\s*[:\-]\s*(\d{1,4})/i);
     if (appMatch) appcode = appMatch[1];
+    const normMatch = line.match(/(?:norm|standard)\s*[:\-]\s*([A-Z0-9._\-\s]{2,30})/i);
+    if (normMatch) norm = normMatch[1].trim();
+    const stdMatch = line.match(/(?:std\.?\s*mat(?:erial)?\.?\s*(?:no\.?|number)?|material\s*number)\s*[:\-]\s*([A-Z0-9._-]{2,25})/i);
+    if (stdMatch) stdno = stdMatch[1].trim();
+    const symMatch = line.match(/symbol\s*[:\-]\s*([A-Z0-9>+\-\s]{1,20})/i);
+    if (symMatch) sym = symMatch[1].trim();
+    const recMatch = line.match(/recyclate\s*[:\-]?\s*(yes|no|y|n)/i);
+    if (recMatch) rec = recMatch[1];
+    const ppmMatch = line.match(/(?:parts?\s*marking|marking)\s*[:\-]?\s*(yes|no|y|n)/i);
+    if (ppmMatch) ppm = ppmMatch[1];
+    const bioMatch = line.match(/biocide[s]?\s*[:\-]?\s*(yes|no|y|n|not\s*applicable|n\/a)/i);
+    if (bioMatch) bio = bioMatch[1];
 
-    if (!isHeaderNoise(line)) {
-      const compMatch = line.match(/^(?:component|module|assembly)\s*[:\-]\s*(.+)/i);
-      if (compMatch) comp = compMatch[1].slice(0, 80).trim();
-      const matMatch = line.match(/^(?:material|article)\s*[:\-]\s*(.+)/i);
-      if (matMatch) mat = matMatch[1].slice(0, 80).trim();
-    }
+    const compMatch = line.match(/^(?:component|module|assembly)\s*[:\-]\s*(.+)/i);
+    if (compMatch) comp = compMatch[1].slice(0, 80).trim();
+    const matMatch = line.match(/^(?:material|article)\s*[:\-]\s*(.+)/i);
+    if (matMatch) mat = matMatch[1].slice(0, 80).trim();
 
     const clsMatch = line.match(/\b([1-9](?:\.[1-5])?(?:\.[a-z])?)\s+(?:thermoplastics|elastomers|metals|cast|wrought|polymers|components?)\b/i);
     if (clsMatch) cls = clsMatch[0];
     const wtMatch = line.match(/(?:weight|mass)\s*[:\-]\s*(\d+(?:[.,]\d+)?)\s*g\b/i);
     if (wtMatch) wt = wtMatch[1];
 
+    const partTokens = [...line.matchAll(/\b(\d{6,9}(?:\s*\/\s*\d+(?:\.\d+)?)?)\b/g)].map(x => x[1].trim());
     const casMatches = [...line.matchAll(/\b(\d{2,7}-\d{2}-\d)\b/g)].map(x => x[1]);
     const pctMatch = line.match(/(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)\s*%/);
     const isMsg = /\b(error|warning|invalid|missing|exceed|must not|cannot be used|10 years)\b/i.test(line);
 
-    if (casMatches.length || isMsg) {
-      if (casMatches.length) {
-        casMatches.forEach(cas => {
-          const cleanSub = line
-            .replace(/Part\/Item No\.|Item-\s*\/Mat\.-No\.|Material-No\.|CAS No\./gi, "")
-            .replace(/\b\d{2,7}-\d{2}-\d\b/g, "")
-            .replace(/\b\d{3,}\.\d{3,}\b/g, "")
-            .replace(/\b\d{6,}\b/g, "")
-            .replace(/\b(system|item|no\.)\b/gi, "")
-            .replace(/\s{2,}/g, " ")
-            .replace(/^[\s\-:]+|[\s\-:]+$/g, "")
-            .trim();
-          rows.push({
-            "Part number": cpn || mat || comp || mdsId,
-            "MDS ID": mdsId, "Component": comp, "Customer part number": cpn, "Supplier code": scode,
-            "Company ID": cid, "2D drawing": drw, "Material": mat, "Classification": cls, "Weight (g)": wt,
-            "Substance": cleanSub.slice(0, 60), "CAS": cas,
-            "Portion %": pctMatch ? pctMatch[1] : "", "Application code": appcode,
-            "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "",
-            "Parts marking answer": "", "Confidential": /confidential/i.test(line) ? "Yes" : "",
-            "Wildcard": /wildcard/i.test(line) ? "Yes" : "", "Biocide answer": "",
-            "Message": isMsg ? line : "", "Message type": /error/i.test(line) ? "ERROR" : (isMsg ? "WARNING" : "")
-          });
-        });
-      } else if (isMsg) {
-        rows.push({
-          "Part number": cpn || mat || comp || mdsId,
-          "MDS ID": mdsId, "Component": comp, "Customer part number": cpn, "Supplier code": scode,
-          "Company ID": cid, "2D drawing": drw, "Material": mat, "Classification": cls, "Weight (g)": wt,
-          "Substance": "", "CAS": "", "Portion %": "", "Application code": appcode,
-          "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "",
-          "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "",
-          "Message": line, "Message type": /error/i.test(line) ? "ERROR" : "WARNING"
-        });
-      }
+    if (partTokens.length || casMatches.length || isMsg) {
+      const pNo = partTokens[0] || cpn || mat || comp || mdsId;
+      const inferredType = casMatches.length && !mat && !cls
+        ? "Substance"
+        : ((cls || mat || /polymer|metal|steel|aluminum|pa66|pp|pvc|abs|epdm/i.test(line)) ? "Material" : (/semi/i.test(line) ? "Semi-Component" : "Component"));
+      rows.push({
+        "Part number": pNo,
+        "Type": inferredType,
+        "MDS ID": mdsId,
+        "Component": inferredType === "Component" ? pNo : comp,
+        "Customer part number": cpn,
+        "Supplier code": scode,
+        "Company ID": cid,
+        "2D drawing": drw,
+        "Material": inferredType === "Material" ? pNo : mat,
+        "Classification": cls,
+        "Weight (g)": wt,
+        "Substance": inferredType === "Substance" ? (line.replace(/\b\d{2,7}-\d{2}-\d\b/g, "").trim().slice(0, 60)) : "",
+        "CAS": casMatches[0] || "",
+        "Portion %": pctMatch ? pctMatch[1] : "",
+        "Application code": appcode,
+        "Recyclate answer": rec,
+        "Norm": norm,
+        "Std material number": stdno,
+        "Symbol": sym,
+        "Parts marking answer": ppm,
+        "Confidential": /confidential/i.test(line) ? "Yes" : "",
+        "Wildcard": /wildcard/i.test(line) ? "Yes" : "",
+        "Biocide answer": bio,
+        "Message": isMsg ? line : "",
+        "Message type": /error/i.test(line) ? "ERROR" : (isMsg ? "WARNING" : "")
+      });
     }
   });
 
-  if (!rows.length && lines.length) {
-    rows.push({
-      "Part number": cpn || mat || comp || mdsId,
-      "MDS ID": mdsId, "Component": comp, "Customer part number": cpn, "Supplier code": scode,
-      "Company ID": cid, "2D drawing": drw, "Material": mat, "Classification": cls, "Weight (g)": wt,
-      "Substance": "", "CAS": "", "Portion %": "", "Application code": appcode,
-      "Recyclate answer": "", "Norm": "", "Std material number": "", "Symbol": "",
-      "Parts marking answer": "", "Confidential": "", "Wildcard": "", "Biocide answer": "",
-      "Message": lines.slice(0, 3).join(" | "), "Message type": "WARNING"
-    });
-  }
   return rows;
 }
 
@@ -1883,7 +2313,6 @@ function r2go() {
   const commSet = RF && RF.committeeIds ? RF.committeeIds : new Set(["423", "18986", "313"]);
   const appCodesCfg = RF && RF.appCodes ? RF.appCodes : { "71": { code: "71", requiresRecyclate: false }, "72": { code: "72", requiresRecyclate: true } };
 
-  // Group strictly ONE entry per Part Number
   const partMap = new Map();
   let cur = {};
 
@@ -1947,13 +2376,14 @@ function r2go() {
 
   partMap.forEach(o => {
     const issues = [];
-    const infoNotes = [];
+    const passedChecks = [];
     let hasError = false;
     let hasWarning = false;
+
     const addIssue = (sev, text) => {
       if (sev === "ERROR") { hasError = true; issues.push(text); }
       else if (sev === "WARNING") { hasWarning = true; issues.push(text); }
-      else { infoNotes.push(text); }
+      else { passedChecks.push(text); }
     };
 
     const w = num(o.wt);
@@ -1962,38 +2392,49 @@ function r2go() {
     const supIdMatch = (String(o.cid || "").match(/\d+/) || [String(o.cid || "").trim()])[0];
     const isCommittee = commSet.has(supIdMatch) || /\b(imds-?committee|ili\s*metals|stahl\s*und\s*eisen)\b/i.test(`${o.comp || ""} ${o.mat || ""} ${o.partNo || ""}`);
 
-    // (i) & (ii): Classification check ONLY for Materials (never Component, Semi-Component, or Substance)
-    if (o.nodeType === "Material" && !isCommittee) {
-      if (!o.cls) {
+    // 1. Material classification (ONLY for Material nodes; exempt for committee IDs 423, 18986, 313)
+    if (o.nodeType === "Material") {
+      if (isCommittee) {
+        passedChecks.push("Class: Committee exempt");
+      } else if (!o.cls) {
         addIssue("ERROR", "Missing material classification");
       } else {
         const cl = RF && RF.cl[id];
         if (cl && cl["Usable?"] === "No") {
-          addIssue("ERROR", `Classification ${id} not usable per IMDS recommendations`);
+          addIssue("ERROR", `Classification ${id} not usable`);
+        } else {
+          passedChecks.push(`Class: ${o.cls}`);
         }
+      }
+
+      // 2. Standard material number (Class 1-4, exempt for committee)
+      if (top >= 1 && top <= 4 && !isCommittee) {
+        if (!o.stdno) addIssue("ERROR", "Missing standard material number");
+        else passedChecks.push(`Std Mat No: ${o.stdno}`);
+      }
+
+      // 3. Symbol check (Class 5-6)
+      if (top === 5 || top === 6) {
+        if (!o.sym) addIssue("ERROR", "Missing material symbol");
+        else passedChecks.push(`Symbol: ${o.sym}`);
+      }
+
+      // 4. Norms & standards check (Class 1-5)
+      if (top >= 1 && top <= 5) {
+        if (!o.norm) addIssue("ERROR", "Missing norms and standards");
+        else passedChecks.push(`Norm: ${o.norm}`);
       }
     }
 
-    // Standard material number (Class 1-4, exempt for committee materials)
-    if (o.nodeType === "Material" && top >= 1 && top <= 4 && !isCommittee && !o.stdno) {
-      addIssue("ERROR", "Missing standard material number");
-    }
-
-    // Symbol check (Materials)
-    if (o.nodeType === "Material" && (top === 5 || top === 6) && !o.sym) {
-      addIssue("ERROR", "Missing material symbol");
-    }
-
-    // (iii): Norms & standards check (concise only)
-    if (o.nodeType === "Material" && top >= 1 && top <= 5 && !o.norm) {
-      addIssue("ERROR", "Missing norms and standards");
-    }
-
-    // Recyclate & Application codes 71 / 72
+    // 5. Recyclate check
     const recAns = yn(o.rec || "");
     if (o.nodeType === "Material" && w > 5 && !recAns) {
       addIssue("ERROR", "Recyclate not answered");
+    } else if (recAns) {
+      passedChecks.push(`Recyclate: ${recAns === "Y" ? "Yes" : "No"}`);
     }
+
+    // 6. Application codes 71 & 72 (and recyclate required for 72)
     const codesFound = new Set();
     if (o.appcode) {
       String(o.appcode).split(/[,;/|\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => codesFound.add(x));
@@ -2004,13 +2445,24 @@ function r2go() {
       }
     });
     codesFound.forEach(code => {
-      const cfg = appCodesCfg[code];
-      if (cfg && cfg.requiresRecyclate && !recAns) {
-        addIssue("ERROR", `Application code ${code}: recyclate not answered`);
+      const cleanCode = String(code).trim().toUpperCase();
+      if (!cleanCode) return;
+      if (!/^[A-Z0-9._-]{1,16}$/.test(cleanCode)) {
+        addIssue("ERROR", `Invalid app code format (${cleanCode})`);
+        return;
+      }
+      const cfg = appCodesCfg[cleanCode] || appCodesCfg[String(parseInt(cleanCode, 10))];
+      const needsRec = !!(cfg && cfg.requiresRecyclate) || /^72$|^REC[-_]?72$/i.test(cleanCode);
+      if (needsRec && !recAns) {
+        addIssue("ERROR", `App code ${cleanCode}: recyclate not answered`);
+      } else if (cfg && cfg.category) {
+        passedChecks.push(`App code: ${cleanCode} (${cfg.category})`);
+      } else {
+        passedChecks.push(`App code: ${cleanCode}`);
       }
     });
 
-    // (iii): Biocide status — concise only (Not answered / Yes / No / Not applicable)
+    // 7. Biocide status (Not yet answered / Yes / No / Not applicable)
     const bioNorm = normalizeBiocideAnswer(o.bio);
     const hasBiocideSub = o.subs.some(s => {
       const luRow = LU[s.cas];
@@ -2019,32 +2471,47 @@ function r2go() {
     if (hasBiocideSub || o.bio) {
       if (!bioNorm) addIssue("ERROR", "Biocides not yet answered");
       else if (bioNorm === "Yes") addIssue("WARNING", "Biocides: Yes");
-      else if (bioNorm === "No") infoNotes.push("Biocides: No");
-      else infoNotes.push("Biocides: Not applicable");
+      else passedChecks.push(`Biocides: ${bioNorm}`);
     }
 
-    // Polymeric part marking (Components / Semi-Components)
+    // 8. Polymeric part marking & portion/hidden checks
     if (o.nodeType === "Component" || o.nodeType === "Semi-Component") {
       if ((w > 100) && yn(o.ppm) !== "Y") {
         addIssue("ERROR", "Polymeric part marking not answered");
       }
-      if (M.wt && (o.wt === "" || (w !== null && w <= 0))) {
-        addIssue("ERROR", "Missing or zero weight");
+      if (w !== null && w <= 0) {
+        addIssue("ERROR", "Zero weight");
+      } else if (w !== null) {
+        passedChecks.push(`Weight: ${w} g`);
       }
     }
 
-    // Background substance checks (Banned, Restricted, Prohibited, Declarable, SVHC, Restriction list) — not clamped in tracker
+    const rs = o.subs.filter(s => s.pct).map(s => rng(s.pct)).filter(Boolean);
+    if (rs.length) {
+      const mid = rs.reduce((t, x) => t + (x[0] + x[1]) / 2, 0);
+      if (Math.abs(mid - 100) > 0.1) addIssue("ERROR", "Substance total not 100%");
+      rs.forEach(x => {
+        if (x[1] > x[0]) {
+          const L = x[0] <= 7.5 ? 3 : x[0] <= 20 ? 5 : 10;
+          if (x[1] - x[0] > L) addIssue("ERROR", "Portion range too wide");
+        }
+      });
+    }
+
+    let hid = 0;
     o.subs.forEach(s => {
-      const luRow = LU[s.cas];
-      const pr = rng(s.pct);
-      const pMax = pr ? pr[1] : 0;
-      const limitVal = luRow ? maxLim(luRow) : null;
-      if (luRow && limitVal !== null && pMax > limitVal) {
-        addIssue("WARNING", "Above regulatory threshold in background check");
+      const pr = rng(s.pct), pMax = pr ? pr[1] : 0;
+      const H = yn(s.conf) === "Y", W = yn(s.wild) === "Y", row = LU[s.cas];
+      if (H || W) hid += pMax;
+      if (row) {
+        const L = maxLim(row);
+        if (L !== null && pMax > L) addIssue("WARNING", "Above threshold in background check");
       }
     });
+    if (hid > 10) addIssue("ERROR", "Hidden/wildcard above 10%");
+    else if (hid === 10) addIssue("WARNING", "Hidden/wildcard at 10%");
 
-    // BOM weight check if optional BOM loaded
+    // 9. BOM weight deviation check (if optional BOM uploaded)
     if (BM && BM.length) {
       const hk = Object.keys(BM[0] || {});
       const nmCol = hk.find(x => /^name|part|alias/i.test(x));
@@ -2056,14 +2523,14 @@ function r2go() {
           if (bw && w !== null && w > 0 && RF) {
             const band = RF.bd.find(x => bw >= x[0] && bw < x[1]);
             if (band && (Math.abs(w - bw) / bw) > band[2]) {
-              addIssue("ERROR", "Weight deviation outside allowed limit");
+              addIssue("ERROR", "Weight deviation outside limit");
             }
           }
         }
       }
     }
 
-    // (v): Customer & 2D drawing check — if part/weight/checklist are clean, display customer/2D drawing result
+    // 10. Customer & 2D drawing verification
     let custStatus = "";
     if (P) {
       let custOk = true;
@@ -2072,7 +2539,7 @@ function r2go() {
         try {
           if (!new RegExp("^(?:" + P.rx + ")$").test(o.cpn)) {
             custOk = false;
-            reasons.push("part number format mismatch");
+            reasons.push("part number mismatch");
           }
         } catch (e) {
           custOk = false;
@@ -2092,18 +2559,15 @@ function r2go() {
         reasons.push("2D drawing mismatch");
       }
       custStatus = custOk
-        ? `${P.name}: Customer & 2D drawing data available / valid`
+        ? `${P.name}: Customer & 2D drawing data valid`
         : `${P.name}: Incorrect customer / 2D drawing data (${reasons.join(", ")})`;
-
-      if (!custOk) {
-        addIssue("ERROR", custStatus);
-      }
+      if (!custOk) addIssue("ERROR", custStatus);
     }
 
     const sev = hasError ? "ERROR" : (hasWarning ? "WARNING" : "INFO");
     const detail = issues.length
       ? [...new Set(issues)].join("; ")
-      : (custStatus || (infoNotes.length ? [...new Set(infoNotes)].join("; ") : "OK"));
+      : (custStatus || (passedChecks.length ? [...new Set(passedChecks)].join(" | ") : "OK"));
 
     FD.push({
       sev,
