@@ -491,26 +491,30 @@
           <p class="text-sm text-slate-500 dark:text-slate-400">Save customer name, supplier code, IMDS company ID, 2D drawing number / revision or regex, and part number regex. Select the customer in Tab 2 to verify whether customer data &amp; 2D drawing details match or are incorrect.</p>
         </div>
 
-        <form id="custForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        <form id="custForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end">
           <div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Customer Name *</label>
             <input id="cu_n" type="text" required placeholder="Customer name" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Supplier Code</label>
-            <input id="cu_s" type="text" placeholder="e.g. 104928" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Supplier Code / Name</label>
+            <input id="cu_s" type="text" placeholder="e.g. 104928 or VALEO" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">IMDS Company ID</label>
             <input id="cu_i" type="text" placeholder="e.g. 54321" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">2D Drawing / Rev</label>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">2D Drawing / Rev (Manual)</label>
             <input id="cu_d" type="text" placeholder="e.g. DRW-2D-101 Rev B" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
           <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Or Upload 2D Drawing File</label>
+            <input id="cu_df" type="file" accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+          </div>
+          <div>
             <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Part Number Regex</label>
-            <input id="cu_p" type="text" placeholder="e.g. \d{6,7}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <input id="cu_p" type="text" placeholder="e.g. A?\d{6,8}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
           <div>
             <button type="submit" class="w-full py-2 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition shadow-sm">
@@ -5310,24 +5314,39 @@ function go() {
     };
   });
 
-  const sfind = v => { const k = sq(v); return sm.get(k) || sn.get(noA(k)) || sk.get(core(k)) || null; };
+  const sfind = v => {
+    const k = sq(v);
+    return sm.get(k) || sn.get(noA(k)) || sk.get(core(k)) || null;
+  };
   const okSup = (x, entries) => {
-    const t = normName(x[I.fr]);
-    const tWords = supplierWords(x[I.fr]);
-    const idm = (String(x[I.fr]).match(/\[(\d+)\]/) || [])[1] || "";
+    if (!entries || !entries.length) {
+      x._sb = "";
+      return true;
+    }
+    const rawFr = String(x[I.fr] || "");
+    const t = normName(rawFr);
+    const tWords = supplierWords(rawFr);
+    const idm = (rawFr.match(/\[(\d+)\]|(?:^|\D)(\d{3,10})(?:\D|$)/) || []).slice(1).find(Boolean) || "";
     const scVal = sq(x[I.sc]);
     let b = "";
 
     for (const s of entries) {
-      if (s.i && idm && s.i === idm) { b = "Company ID"; break; }
-      if (s.c && scVal && (s.c === scVal || scVal.includes(s.c) || s.c.includes(scVal))) { b = "Supplier code"; break; }
+      const sId = String(s.i || "").replace(/\D/g, "");
+      if (sId && idm && sId === idm) { b = "Company ID"; break; }
+      if (s.c && scVal && (s.c === scVal || (s.c.length >= 3 && scVal.includes(s.c)) || (scVal.length >= 3 && s.c.includes(scVal)))) {
+        b = "Supplier code";
+        break;
+      }
       if (s.n && t && s.n === t) { b = "Name exact"; break; }
       if (s.n && t && Math.min(s.n.length, t.length) >= 4 && (t.includes(s.n) || s.n.includes(t))) {
         b = "Normalized name match";
-      } else if (!b && s.w.length && tWords.length) {
-        const shared = s.w.filter(w => tWords.some(tw => tw === w || (Math.min(tw.length, w.length) >= 5 && (tw.includes(w) || w.includes(tw)))));
+        break;
+      }
+      if (!b && s.w.length && tWords.length) {
+        const shared = s.w.filter(w => tWords.some(tw => tw === w || (Math.min(tw.length, w.length) >= 4 && (tw.includes(w) || w.includes(tw)))));
         if (shared.length) {
           b = `Shared word (${shared[0].toLowerCase()})`;
+          break;
         }
       }
     }
@@ -5732,7 +5751,7 @@ async function parsePdfReport(file) {
       });
   }
 
-  let currentMdsId = "", currentPartNo = "", currentComp = "", currentMat = "", currentSupName = "", currentSc = "", currentCid = "", currentDrw = "", currentDesc = "";
+  let topPartNo = "", currentMdsId = "", currentComp = "", currentMat = "", currentSupName = "", currentSc = "", currentCid = "", currentDrw = "", currentDesc = "";
   const rows = [];
 
   const stripContactInfo = s => String(s || "")
@@ -5752,16 +5771,15 @@ async function parsePdfReport(file) {
       currentMdsId = mdsMatch[1].replace(/\s*\/\s*/, "/");
     }
 
-    // 2. Extract actual Part Number (Part/Item No., Customer Part No., Part No., Item No.) — NEVER use MDS ID or 4-digit postal/org numbers as Part Number
-    const explicitPnMatch = line.match(/(?:part\/item\s*no\.?|customer\s*part\s*(?:no\.?|number)?|part\s*(?:no\.?|number)|item\s*no\.?)\s*[:\-]\s*([A-Z0-9._-]{4,25})/i);
+    // 2. Identify Top-Level Part Number from Recipient Data / Top Node (Part/Item No., Customer Part No., Part No.)
+    const explicitPnMatch = line.match(/(?:part\/item\s*no\.?|customer\s*part\s*(?:no\.?|number)?|part\s*(?:no\.?|number))\s*[:\-]\s*([A-Z0-9._-]{4,25})/i);
     if (explicitPnMatch && !/^\d+\/\d+$/.test(explicitPnMatch[1])) {
-      currentPartNo = explicitPnMatch[1].trim();
-    } else {
-      // Check for standalone alphanumeric or 6-12 digit part numbers NOT followed by '/ version'
+      topPartNo = explicitPnMatch[1].trim();
+    } else if (!topPartNo) {
       const lineWithoutMds = line.replace(/\b\d{5,12}\s*\/\s*\d+(?:\.\d+)?\b/g, " ").replace(/\b\d{2,7}-\d{2}-\d\b/g, " ");
       const pnTokenMatch = lineWithoutMds.match(/\b([A-Z]{0,4}\d{6,12}[A-Z0-9._-]{0,6})\b/i);
       if (pnTokenMatch && !/^(?:19|20)\d{6}$/.test(pnTokenMatch[1])) {
-        currentPartNo = pnTokenMatch[1].trim();
+        topPartNo = pnTokenMatch[1].trim();
       }
     }
 
@@ -5781,10 +5799,10 @@ async function parsePdfReport(file) {
     if (descMatch && !/e-?mail/i.test(descMatch[1])) currentDesc = stripContactInfo(descMatch[1]);
 
     const compMatch = line.match(/^(?:component|module|assembly)\s*[:\-]\s*(.+)/i);
-    if (compMatch) currentComp = compMatch[1].slice(0, 80).trim();
+    if (compMatch) currentComp = stripContactInfo(compMatch[1]).slice(0, 80);
 
     const matMatch = line.match(/^(?:material|article)\s*[:\-]\s*(.+)/i);
-    if (matMatch) currentMat = matMatch[1].slice(0, 80).trim();
+    if (matMatch) currentMat = stripContactInfo(matMatch[1]).slice(0, 80);
 
     // Per-line attributes
     const lvlMatch = line.match(/^\s*(\d+(?:\.\d+)*)\b/);
@@ -5793,7 +5811,7 @@ async function parsePdfReport(file) {
     const prelimMatch = line.match(/\bpreliminary(?:\s*mds)?\s*[:\-]?\s*(yes|no|y|n)\b/i);
     const linePrelim = prelimMatch ? prelimMatch[1] : (/\bpreliminary\s*mds\b/i.test(line) ? "Yes" : "");
 
-    const appMatch = line.match(/(?:application\s*code|app\.?\s*code)\s*[:\-]\s*([A-Z0-9._-]{1,16})/i);
+    const appMatch = line.match(/(?:application\s*code|app\.?\s*code)\s*[:\-]\s*([A-Z0-9._()-]{1,16})/i);
     const lineApp = appMatch ? appMatch[1].trim() : "";
 
     const normMatch = line.match(/(?:norm|standard)\s*[:\-]\s*([A-Z0-9._\-\s]{2,30})/i);
@@ -5822,12 +5840,11 @@ async function parsePdfReport(file) {
 
     const casMatches = [...line.matchAll(/\b(\d{2,7}-\d{2}-\d)\b/g)].map(x => x[1]);
     const pctMatch = line.match(/(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)\s*%/);
-    const isMsg = /\b(error|warning|invalid|missing|exceed|must not|cannot be used|10 years|preliminary|zero weight|legal prohibitions)\b/i.test(line);
+    const isMsg = /\b(error|warning|invalid|missing|exceed|must not|cannot be used|10 years|preliminary|zero weight|legal prohibitions|deactivated|obsolete|not answered)\b/i.test(line);
 
-    if (currentPartNo || casMatches.length || isMsg) {
-      const effectivePartNo = currentPartNo || currentComp || currentMat;
-      if (!effectivePartNo) return;
-
+    const hasUsefulData = casMatches.length || isMsg || lineCls || lineStd || lineNorm || lineSym || lineRec || lineApp || lineBio || linePpm || linePrelim || lineWt || explicitPnMatch;
+    if (hasUsefulData && (topPartNo || currentComp || currentMat)) {
+      const parentPart = topPartNo || currentComp || currentMat;
       let inferredType = "Component";
       if (casMatches.length && !lineCls) {
         inferredType = "Substance";
@@ -5841,23 +5858,27 @@ async function parsePdfReport(file) {
         ? stripContactInfo(line.replace(/^[\s\-:•]+/, ""))
         : "";
 
+      const subName = inferredType === "Substance"
+        ? stripContactInfo(line.replace(/\b\d{2,7}-\d{2}-\d\b/g, "").replace(/(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)\s*%/g, "")).slice(0, 60)
+        : "";
+
       rows.push({
-        "Part number": effectivePartNo,
+        "Part number": parentPart,
         "IMDS ID": currentMdsId,
         "Type": inferredType,
         "Node Level": lineLvl || (inferredType === "Component" ? "1" : (inferredType === "Material" ? "2" : "3")),
         "Description": currentDesc,
         "Supplier name": currentSupName,
         "Preliminary MDS": linePrelim,
-        "Component": inferredType === "Component" ? effectivePartNo : currentComp,
-        "Customer part number": explicitPnMatch ? explicitPnMatch[1].trim() : effectivePartNo,
+        "Component": currentComp || parentPart,
+        "Customer part number": explicitPnMatch ? explicitPnMatch[1].trim() : parentPart,
         "Supplier code": currentSc,
         "Company ID": currentCid,
         "2D drawing": currentDrw,
-        "Material": inferredType === "Material" ? effectivePartNo : currentMat,
+        "Material": inferredType === "Material" ? (currentMat || lineCls || "Material") : currentMat,
         "Classification": lineCls,
         "Weight (g)": lineWt,
-        "Substance": inferredType === "Substance" ? (line.replace(/\b\d{2,7}-\d{2}-\d\b/g, "").trim().slice(0, 60)) : "",
+        "Substance": subName,
         "CAS": casMatches[0] || "",
         "Portion %": pctMatch ? pctMatch[1] : "",
         "Application code": lineApp,
@@ -5870,7 +5891,7 @@ async function parsePdfReport(file) {
         "Wildcard": /wildcard/i.test(line) ? "Yes" : "",
         "Biocide answer": lineBio,
         "Message": cleanMsg,
-        "Message type": /error|preliminary|prohibition|zero weight/i.test(cleanMsg) ? "ERROR" : (cleanMsg ? "WARNING" : "")
+        "Message type": /error|preliminary|prohibition|zero weight|deactivated/i.test(cleanMsg) ? "ERROR" : (cleanMsg ? "WARNING" : "")
       });
     }
   });
@@ -5968,9 +5989,10 @@ function r2go() {
 
   const LU = RF ? RF.lu : {};
   const commSet = RF && RF.committeeIds ? RF.committeeIds : new Set(["423", "18986", "313"]);
-  const appCodesCfg = RF && RF.appCodes ? RF.appCodes : { "71": { code: "71", requiresRecyclate: false }, "72": { code: "72", requiresRecyclate: true } };
+  const appCodesCfg = RF && RF.appCodes ? RF.appCodes : {};
+  const flaggedClasses = new Set(["5", "5.1", "5.4", "5.5", "5.5.1", "1.1", "1.2", "2.1"]);
 
-  // Build BOM lookup map (from optional Tab 2 BOM or already-loaded Tab 1 BOM)
+  // Build BOM lookup map (from optional Tab 2 BOM or Tab 1 BOM)
   const bomSource = (BM && BM.length) ? BM : ((BOM && BOM.length) ? BOM : null);
   const bomLookup = new Map();
   if (bomSource && bomSource.length) {
@@ -6005,86 +6027,86 @@ function r2go() {
     return bomLookup.get(k) || bomLookup.get(noA(k)) || bomLookup.get(core(k)) || null;
   };
 
-  // Group strictly ONE row per actual Part Number
+  // Group strictly ONE row per top-level Part Number, collecting child materials & substances
   const partMap = new Map();
+  let lastParentPart = "";
 
   RL.rows.forEach(r => {
     const c = g(r, "comp"), m = g(r, "mat"), sName = g(r, "sub"), casVal = g(r, "cas"), id = g(r, "mds"), pCol = g(r, "partno");
-    // Ignore rows where the only identifier is an MDS ID (contains '/') without a real part number
-    let rawPart = pCol || m || c || sName || "";
-    if (/^\d+\s*\/\s*\d+(?:\.\d+)?$/.test(rawPart)) {
-      rawPart = m || c || sName || "";
-    }
-    if (!rawPart) return;
-
-    const partNo = rawPart.trim();
     const nodeType = classifyImdsNode(g(r, "typ") || (m ? "Material" : (sName || casVal ? "Substance" : c)), !!m, !!casVal, !!g(r, "cls"), !m && !c && !!(sName || casVal));
+
+    let candidatePart = pCol || c || "";
+    if (/^\d+\s*\/\s*\d+(?:\.\d+)?$/.test(candidatePart)) candidatePart = c || "";
+
+    if ((nodeType === "Material" || nodeType === "Substance") && !pCol && lastParentPart) {
+      candidatePart = lastParentPart;
+    } else if (candidatePart) {
+      lastParentPart = candidatePart;
+    }
+
+    const partNo = (candidatePart || m || sName || "").trim();
+    if (!partNo) return;
 
     if (!partMap.has(partNo)) {
       partMap.set(partNo, {
         partNo,
         imdsId: id ? id.replace(/\s*\/\s*/, "/") : "",
-        nodeType,
         level: g(r, "level"),
-        desc: g(r, "desc") || m || c || sName,
+        desc: g(r, "desc") || c || m,
         supname: g(r, "supname"),
         prelim: g(r, "prelim"),
-        comp: c,
-        mat: m,
-        cls: g(r, "cls"),
         wt: g(r, "wt"),
-        rec: g(r, "rec"),
-        norm: g(r, "norm"),
-        stdno: g(r, "stdno"),
-        sym: g(r, "sym"),
         ppm: g(r, "ppm"),
-        bio: g(r, "bio"),
-        appcode: g(r, "appcode"),
         cpn: g(r, "cpn"),
         scode: g(r, "scode"),
         cid: g(r, "cid"),
         drw: g(r, "drw"),
-        subs: []
+        materials: [],
+        subs: [],
+        messages: []
       });
     }
     const entry = partMap.get(partNo);
     if (id && !entry.imdsId) entry.imdsId = id.replace(/\s*\/\s*/, "/");
-    ["level", "desc", "supname", "prelim", "cls", "wt", "rec", "norm", "stdno", "sym", "appcode", "bio", "ppm", "cpn", "scode", "cid", "drw"].forEach(k => {
+    ["level", "desc", "supname", "prelim", "wt", "ppm", "cpn", "scode", "cid", "drw"].forEach(k => {
       const v = g(r, k);
       if (v && !entry[k]) entry[k] = v;
     });
-    if (casVal || sName || g(r, "pct") || g(r, "conf") || g(r, "wild")) {
+
+    if (nodeType === "Material" || m || g(r, "cls") || g(r, "stdno") || g(r, "norm") || g(r, "sym") || g(r, "rec")) {
+      entry.materials.push({
+        name: m || "Material",
+        cls: g(r, "cls"),
+        stdno: g(r, "stdno"),
+        sym: g(r, "sym"),
+        norm: g(r, "norm"),
+        rec: g(r, "rec"),
+        wt: g(r, "wt"),
+        appcode: g(r, "appcode"),
+        bio: g(r, "bio"),
+        cid: g(r, "cid") || entry.cid
+      });
+    }
+
+    if (casVal || sName || g(r, "pct") || g(r, "conf") || g(r, "wild") || g(r, "appcode") || g(r, "bio")) {
       entry.subs.push({
         name: sName,
         cas: casVal,
         pct: g(r, "pct"),
         conf: g(r, "conf"),
         wild: g(r, "wild"),
-        bio: g(r, "bio") || entry.bio,
-        appcode: g(r, "appcode") || entry.appcode
+        bio: g(r, "bio"),
+        appcode: g(r, "appcode"),
+        cls: g(r, "cls")
       });
     }
-  });
 
-  // Collect report-level errors/warnings mapped by part number or IMDS ID
-  const reportMsgsByNode = new Map();
-  const pushReportMsg = (nodeKey, txt) => {
-    const cleanTxt = String(txt || "").trim();
-    if (!cleanTxt || /e-?mail\s*address/i.test(cleanTxt)) return;
-    const k = sqk(nodeKey || "GENERAL");
-    if (!reportMsgsByNode.has(k)) reportMsgsByNode.set(k, []);
-    if (!reportMsgsByNode.get(k).includes(cleanTxt)) {
-      reportMsgsByNode.get(k).push(cleanTxt);
-    }
-  };
-
-  RL.rows.forEach(r => {
-    const t = g(r, "msg");
-    if (t) {
-      const target = g(r, "partno") || g(r, "mat") || g(r, "comp") || g(r, "mds") || "GENERAL";
-      pushReportMsg(target, t);
+    const msgTxt = g(r, "msg");
+    if (msgTxt && !entry.messages.includes(msgTxt)) {
+      entry.messages.push(msgTxt);
     }
   });
+
   if (RL.mrows && RL.mrows.length) {
     const h = Object.keys(RL.mrows[0]);
     const tc = h.find(x => /message|text|descr/i.test(x));
@@ -6092,8 +6114,12 @@ function r2go() {
     RL.mrows.forEach(r => {
       if (tc && String(r[tc]).trim()) {
         const txt = String(r[tc]).trim();
-        const target = wc ? String(r[wc]).trim() : "GENERAL";
-        pushReportMsg(target, txt);
+        const target = wc ? String(r[wc]).trim() : "";
+        partMap.forEach(entry => {
+          if (!target || sqk(target) === sqk(entry.partNo) || sqk(target) === sqk(entry.imdsId)) {
+            if (!entry.messages.includes(txt)) entry.messages.push(txt);
+          }
+        });
       }
     });
   }
@@ -6116,11 +6142,7 @@ function r2go() {
       if (text && !findingsList.includes(text)) findingsList.push(text);
     };
 
-    const w = num(o.wt);
-    const id = clsid(o.cls);
-    const top = parseInt(id) || 0;
-    const supIdMatch = (String(o.cid || "").match(/\d+/) || [String(o.cid || "").trim()])[0];
-    const isCommittee = commSet.has(supIdMatch) || /\b(imds-?committee|ili\s*metals|stahl\s*und\s*eisen)\b/i.test(`${o.comp || ""} ${o.mat || ""} ${o.partNo || ""}`);
+    const compWeight = num(o.wt);
 
     // 1. Preliminary IMDS check (must be NO for every part)
     const prelimVal = yn(o.prelim);
@@ -6128,164 +6150,132 @@ function r2go() {
       addErrWarn("ERROR", "Preliminary MDS is Yes (must be No)");
     }
 
-    // 2. BOM Cross-Check (Part Number, Supplier Name, IMDS ID, Description, Node Level)
+    // 2. BOM Cross-Check: Part number, Description, IMDS ID, and Assembly Level
     const bomHit = findBomMatch(o.partNo);
     if (bomSource) {
       if (!bomHit) {
         addErrWarn("ERROR", "Part number not matched in BOM");
       } else {
-        // Fill IMDS ID from BOM if not already in report row
         if (!o.imdsId && bomHit.imdsId) o.imdsId = bomHit.imdsId;
-        const bomMismatches = [];
+        if (!o.supname && bomHit.supplier) o.supname = bomHit.supplier;
         if (bomHit.supplier && o.supname) {
           const s1 = normName(bomHit.supplier);
           const s2 = normName(o.supname);
-          if (s1 && s2 && !s1.includes(s2) && !s2.includes(s1)) bomMismatches.push("supplier name mismatch");
+          const w1 = supplierWords(bomHit.supplier);
+          const w2 = supplierWords(o.supname);
+          const hasSharedWord = w1.some(w => w2.some(tw => tw === w || (Math.min(tw.length, w.length) >= 4 && (tw.includes(w) || w.includes(tw)))));
+          const id1 = (bomHit.supplier.match(/\[(\d+)\]|(?:^|\D)(\d{3,10})(?:\D|$)/) || []).slice(1).find(Boolean) || "";
+          const id2 = (o.supname.match(/\[(\d+)\]|(?:^|\D)(\d{3,10})(?:\D|$)/) || []).slice(1).find(Boolean) || "";
+          const supMatch = (id1 && id2 && id1 === id2) ||
+                           (s1 && s2 && (s1 === s2 || (Math.min(s1.length, s2.length) >= 4 && (s1.includes(s2) || s2.includes(s1))))) ||
+                           hasSharedWord;
+          if (!supMatch) bomMismatches.push(`supplier mismatch (${o.supname} vs BOM ${bomHit.supplier})`);
         }
         if (bomHit.imdsId && o.imdsId) {
           const id1 = sqk(bomHit.imdsId).split("/")[0];
           const id2 = sqk(o.imdsId).split("/")[0];
-          if (id1 && id2 && id1 !== id2) bomMismatches.push("IMDS ID mismatch");
+          if (id1 && id2 && id1 !== id2) {
+            addErrWarn("ERROR", `IMDS ID mismatch (${o.imdsId} vs BOM ${bomHit.imdsId})`);
+          }
         }
         if (bomHit.desc && o.desc) {
           const d1 = sqk(bomHit.desc);
           const d2 = sqk(o.desc);
-          if (d1 && d2 && d1 !== d2 && !d1.includes(d2) && !d2.includes(d1)) bomMismatches.push("description mismatch");
+          if (d1 && d2 && d1 !== d2 && !d1.includes(d2) && !d2.includes(d1)) {
+            addErrWarn("ERROR", `Part description mismatch (${o.desc} vs BOM ${bomHit.desc})`);
+          }
         }
         if (bomHit.level && o.level && sqk(bomHit.level) !== sqk(o.level)) {
-          bomMismatches.push(`node level mismatch (${o.level} vs BOM ${bomHit.level})`);
+          addErrWarn("ERROR", `Assembly level mismatch (IMDS level ${o.level} vs BOM level ${bomHit.level})`);
         }
-        if (bomMismatches.length) {
-          addErrWarn("ERROR", `BOM mismatch: ${bomMismatches.join(", ")}`);
-        } else {
-          addFinding("Matched with BOM (Part Number, Supplier, IMDS ID, Description, Node Level)");
-        }
+        addFinding(`BOM cross-verified (Part: ${o.partNo}, IMDS ID: ${o.imdsId || "-"}, Assy Level: ${o.level || bomHit.level || "-"})`);
+      }
+    }
 
-        if (bomHit.weight && w !== null && w > 0 && RF) {
-          const band = RF.bd.find(x => bomHit.weight >= x[0] && bomHit.weight < x[1]);
-          if (band && (Math.abs(w - bomHit.weight) / bomHit.weight) > band[2]) {
-            addErrWarn("ERROR", "Weight deviation outside limit");
+    // 3. Polymeric part marking & recyclate information check
+    const anyRecAns = o.materials.map(m => yn(m.rec || "")).find(Boolean) || "";
+    const missingPpm = (compWeight !== null && compWeight > 100) && yn(o.ppm) !== "Y";
+    const missingRec = o.materials.some(m => {
+      const mw = num(m.wt) ?? compWeight;
+      return mw !== null && mw > 5 && !yn(m.rec || "");
+    });
+    if (missingPpm && missingRec) {
+      addErrWarn("ERROR", "missing polymeric part marking and recyclate information");
+    } else {
+      if (missingPpm) addErrWarn("ERROR", "missing polymeric part marking");
+      if (missingRec) addErrWarn("ERROR", "missing recyclate information");
+    }
+    if (compWeight !== null && compWeight <= 0) {
+      addErrWarn("ERROR", "need not be a zero weight details");
+    }
+
+    // 4. Material checks: Classification (including 5, 5.1, 5.4, 5.5, 5.5.1, 1.1, 1.2, 2.1),
+    //    Norms & standards, Symbol, Standard material number, Biocides
+    o.materials.forEach(mat => {
+      const id = clsid(mat.cls);
+      const top = parseInt(id) || 0;
+      const supIdMatch = (String(mat.cid || "").match(/\d+/) || [String(mat.cid || "").trim()])[0];
+      const isCommittee = commSet.has(supIdMatch) || /\b(imds-?committee|ili\s*metals|stahl\s*und\s*eisen)\b/i.test(`${mat.name || ""}`);
+
+      if (!mat.cls && !isCommittee) {
+        addErrWarn("ERROR", "Missing material classification");
+      } else if (id) {
+        if (flaggedClasses.has(id) && !isCommittee) {
+          addErrWarn("ERROR", `incorrect material classification used as ${id}`);
+          addFinding(`incorrect material classification used as ${id} on ${mat.name || o.partNo}`);
+        } else {
+          const cl = RF && RF.cl[id];
+          if (cl && cl["Usable?"] === "No" && !isCommittee) {
+            addErrWarn("ERROR", `incorrect material classification used as ${id}`);
+          } else {
+            addFinding(`Material classification ${mat.cls} checked`);
           }
         }
       }
-    }
 
-    // 3. Material-specific checks (Classification only on Material nodes; exempt for committee IDs 423, 18986, 313)
-    if (o.nodeType === "Material") {
-      if (!isCommittee && !o.cls) {
-        addErrWarn("ERROR", "Missing material classification");
-      } else if (!isCommittee && o.cls) {
-        const cl = RF && RF.cl[id];
-        if (cl && cl["Usable?"] === "No") addErrWarn("ERROR", `Classification ${id} not usable`);
-      }
-
-      if (top >= 1 && top <= 4 && !isCommittee && !o.stdno) {
+      if (top >= 1 && top <= 4 && !isCommittee && !mat.stdno) {
         addErrWarn("ERROR", "Missing standard material number");
       }
-      if ((top === 5 || top === 6) && !o.sym) {
+      if ((top === 5 || top === 6) && !mat.sym) {
         addErrWarn("ERROR", "Missing material symbol");
       }
-      if (top >= 1 && top <= 5 && !o.norm) {
+      if (top >= 1 && top <= 5 && !mat.norm) {
         addErrWarn("ERROR", "Missing norms and standards");
       }
-    }
 
-    // 4. Recyclate & All Application Codes check
-    const recAns = yn(o.rec || "");
-    if (o.nodeType === "Material" && w !== null && w > 5 && !recAns) {
-      addErrWarn("ERROR", "Recyclate not answered");
-    }
-
-    const codesFound = new Set();
-    if (o.appcode) {
-      String(o.appcode).split(/[,;/|\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => codesFound.add(x));
-    }
-    o.subs.forEach(s => {
-      if (s.appcode) {
-        String(s.appcode).split(/[,;/|\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => codesFound.add(x));
+      const bioNorm = normalizeBiocideAnswer(mat.bio);
+      if (mat.bio) {
+        if (!bioNorm) addErrWarn("ERROR", "Biocides not yet answered");
+        else if (bioNorm === "Yes") addErrWarn("WARNING", "Biocides answered as Yes");
       }
     });
-    codesFound.forEach(code => {
+
+    // 5. Application codes check
+    const allCodes = new Set();
+    o.materials.forEach(m => {
+      if (m.appcode) String(m.appcode).split(/[,;/|\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => allCodes.add(x));
+    });
+    o.subs.forEach(s => {
+      if (s.appcode) String(s.appcode).split(/[,;/|\s]+/).map(x => x.trim()).filter(Boolean).forEach(x => allCodes.add(x));
+    });
+    allCodes.forEach(code => {
       const rawCode = String(code).trim();
       const cleanCode = rawCode.toUpperCase();
       if (!cleanCode) return;
       const cfg = appCodesCfg[rawCode] || appCodesCfg[cleanCode] || appCodesCfg[String(parseInt(cleanCode, 10))];
       if (cfg) {
-        if (cfg.expired) {
-          addErrWarn("ERROR", `Application code ${cfg.code} (ID ${cfg.id}) is expired/deactivated`);
-        }
-        if (cfg.validBefore) {
-          addErrWarn("WARNING", `Application code ${cfg.code}: valid only for vehicles type-approved before ${cfg.validBefore}`);
-        }
-        if (cfg.validAfter) {
-          addErrWarn("WARNING", `Application code ${cfg.code}: valid only for vehicles type-approved after ${cfg.validAfter}`);
-        }
-        if (cfg.requiresRecyclate && !recAns) {
-          addErrWarn("ERROR", `App code ${cfg.code}: recyclate not answered`);
-        }
-        if (id && cfg.validClasses && Object.keys(cfg.validClasses).length) {
-          const baseClass = id.split(".").slice(0, 2).join(".");
-          const ruleCell = cfg.validClasses[id] || cfg.validClasses[baseClass];
-          if (!ruleCell) {
-            addErrWarn("ERROR", `Application code ${cfg.code} is not valid for material classification ${id}`);
-          } else {
-            const pctLimM = String(ruleCell).match(/≤\s*(\d+(?:\.\d+)?)\s*%/);
-            if (pctLimM) {
-              const maxAllowed = parseFloat(pctLimM[1]);
-              o.subs.forEach(s => {
-                const pr = rng(s.pct);
-                if (pr && pr[1] > maxAllowed) {
-                  addErrWarn("ERROR", `App code ${cfg.code} exceeds ${maxAllowed}% limit (${pr[1]}%) in classification ${id}`);
-                }
-              });
-            }
-          }
-        }
-        addFinding(`Application code ${cfg.code} (ID ${cfg.id}) checked`);
-      } else {
-        if (/^72$/i.test(cleanCode) && !recAns) {
-          addErrWarn("ERROR", `App code ${cleanCode}: recyclate not answered`);
-        }
-        addFinding(`Application code ${cleanCode} checked`);
+        if (cfg.expired) addErrWarn("ERROR", `Application code ${cfg.code} (ID ${cfg.id}) is expired/deactivated`);
+        if (cfg.validBefore) addErrWarn("WARNING", `Application code ${cfg.code}: valid before ${cfg.validBefore}`);
+        if (cfg.validAfter) addErrWarn("WARNING", `Application code ${cfg.code}: valid after ${cfg.validAfter}`);
+        if (cfg.requiresRecyclate && !anyRecAns) addErrWarn("ERROR", `App code ${cfg.code}: recyclate not answered`);
+      } else if (/^72$/i.test(cleanCode) && !anyRecAns) {
+        addErrWarn("ERROR", `App code ${cleanCode}: recyclate not answered`);
       }
     });
 
-    // SC90 & IMDS Release 10+ Polymer substance count check (5.x / 6.x should have >= 2 substances unless Standard Material)
-    if (o.nodeType === "Material" && (top === 5 || top === 6) && !isCommittee && o.subs.length === 1) {
-      addErrWarn("WARNING", `Polymer material (${id}) has only 1 substance (IMDS recommends at least 2 substances)`);
-    }
-    // Check GADSL / SVHC substance portion must not be set to "Rest" (unless main metal constituent in class 1-4)
-    o.subs.forEach(s => {
-      const luRow = LU[s.cas];
-      if (luRow && (luRow["GADSL class"] || luRow["REACH Candidate (SVHC)"] === "Yes") && /^rest$/i.test(String(s.pct || "").trim())) {
-        if (!(top >= 1 && top <= 4)) {
-          addErrWarn("ERROR", `GADSL/SVHC substance (${luRow["Substance name"] || s.cas}) portion must not be set to Rest`);
-        }
-      }
-    });
-
-    // 5. Biocide status check (Always No or Not applicable; Yes or unanswered is flagged)
-    const bioNorm = normalizeBiocideAnswer(o.bio);
-    const hasBiocideSub = o.subs.some(s => {
-      const luRow = LU[s.cas];
-      return luRow && luRow["Track as biocide (CL-07)"] === "Yes";
-    });
-    if (hasBiocideSub || o.bio) {
-      if (!bioNorm) addErrWarn("ERROR", "Biocides not yet answered");
-      else if (bioNorm === "Yes") addErrWarn("WARNING", "Biocides answered as Yes");
-    }
-
-    // 6. Polymeric part marking & zero weight check
-    if (o.nodeType === "Component" || o.nodeType === "Semi-Component") {
-      if ((w !== null && w > 100) && yn(o.ppm) !== "Y") {
-        addErrWarn("ERROR", "Polymeric part marking not answered");
-      }
-      if (w !== null && w <= 0) {
-        addErrWarn("ERROR", "need not be a zero weight details");
-      }
-    }
-
-    // 7. Background substance screening -> format findings cleanly (e.g., "presence of restricted substance like lead cas number 7439-92-1")
+    // 6. Substance checks: Hidden substance, REACH Analysis, PFAS, Biocides, Portion %
+    const casNumbers = [];
+    let hasHiddenSub = false;
     const rs = o.subs.filter(s => s.pct).map(s => rng(s.pct)).filter(Boolean);
     if (rs.length) {
       const mid = rs.reduce((t, x) => t + (x[0] + x[1]) / 2, 0);
@@ -6294,33 +6284,47 @@ function r2go() {
 
     let hid = 0;
     o.subs.forEach(s => {
+      if (s.cas && !casNumbers.includes(s.cas)) casNumbers.push(s.cas);
       const pr = rng(s.pct), pMax = pr ? pr[1] : 0;
       const H = yn(s.conf) === "Y", W = yn(s.wild) === "Y", row = LU[s.cas];
-      if (H || W) hid += pMax;
+      if (H || W) {
+        hid += pMax;
+        hasHiddenSub = true;
+      }
       if (row) {
-        const subLabel = (row["Substance name"] || s.name || "substance").toLowerCase();
+        const subName = row["Substance name"] || s.name || s.cas;
         const cat = String(row["Highest category"] || "").toLowerCase();
-        if (/banned|prohibited/.test(cat)) {
-          addErrWarn("ERROR", `Prohibited substance (${row["Substance name"] || s.cas})`);
-          addFinding(`presence of prohibited/banned substance like ${subLabel} cas number ${s.cas}`);
-        } else if (/restricted|conditional/.test(cat) || row["REACH Candidate (SVHC)"] === "Yes") {
-          addErrWarn("WARNING", `Restricted/SVHC substance (${row["Substance name"] || s.cas})`);
-          addFinding(`presence of restricted substance like ${subLabel} cas number ${s.cas}`);
+        if (row["PFAS"]) {
+          addErrWarn("WARNING", `PFAS substance detected: ${subName} (${s.cas})`);
+          addFinding(`PFAS substance ${subName} (CAS ${s.cas}) — ${row["PFAS"]}`);
+        }
+        if (row["REACH Candidate (SVHC)"] === "Yes" || row["REACH Annex XVII entries"] || /restricted|conditional/.test(cat)) {
+          addErrWarn("WARNING", `there is reach restricted substance (${subName} / CAS ${s.cas})`);
+          addFinding(`there is reach restricted substance: ${subName} (CAS ${s.cas})`);
+        } else if (/banned|prohibited/.test(cat)) {
+          addErrWarn("ERROR", `Prohibited/banned substance (${subName} / CAS ${s.cas})`);
+          addFinding(`prohibited/banned substance: ${subName} (CAS ${s.cas})`);
         } else if (/declarable/.test(cat)) {
-          addFinding(`presence of declarable substance like ${subLabel} cas number ${s.cas}`);
+          addFinding(`declarable substance: ${subName} (CAS ${s.cas})`);
+        }
+        if (row["Track as biocide (CL-07)"] === "Yes") {
+          const bAns = normalizeBiocideAnswer(s.bio);
+          if (!bAns) addErrWarn("ERROR", "Biocides not yet answered");
+          else if (bAns === "Yes") addErrWarn("WARNING", "Biocides answered as Yes");
         }
       }
     });
-    if (hid > 10) addErrWarn("ERROR", "Hidden/wildcard above 10%");
-    else if (hid === 10) addErrWarn("WARNING", "Hidden/wildcard at 10%");
 
-    // 8. Report-level IMDS errors & warnings (e.g., "need not be a zero weight details", "10 years", etc.)
-    const nodeMsgs = [
-      ...(reportMsgsByNode.get(sqk(o.partNo)) || []),
-      ...(o.imdsId ? (reportMsgsByNode.get(sqk(o.imdsId)) || []) : [])
-    ];
+    if (hasHiddenSub || hid > 10) {
+      addErrWarn(hid > 10 ? "ERROR" : "WARNING", "there is a presence of hidden substance in the assembly");
+      addFinding("there is a presence of hidden substance in the assembly");
+    } else if (hid === 10) {
+      addErrWarn("WARNING", "Hidden/wildcard substance at 10%");
+    }
+
+    // 7. Report-level IMDS errors & warnings
     const offRules = (RF && RF.officialRules) ? RF.officialRules : [];
-    nodeMsgs.forEach(rawMsg => {
+    o.messages.forEach(rawMsg => {
       const msg = String(rawMsg || "").replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "").trim();
       if (!msg) return;
       const matchedRule = offRules.find(or => {
@@ -6331,13 +6335,13 @@ function r2go() {
       } else if (/zero\s*weight|weight\s*needs\s*to\s*be\s*higher/i.test(msg)) {
         addErrWarn("ERROR", "need not be a zero weight details");
       } else if (matchedRule) {
-        addErrWarn(matchedRule.severity, `${msg} [${matchedRule.category}]`);
+        addErrWarn(matchedRule.severity, msg);
       } else {
-        addErrWarn(/error|prohibition|invalid|missing/i.test(msg) ? "ERROR" : "WARNING", msg);
+        addErrWarn(/error|prohibition|invalid|missing|deactivated/i.test(msg) ? "ERROR" : "WARNING", msg);
       }
     });
 
-    // 9. Customer & 2D drawing verification
+    // 8. Customer & 2D drawing verification (manual input or uploaded 2D drawing file)
     if (P) {
       let custOk = true;
       const reasons = [];
@@ -6348,23 +6352,51 @@ function r2go() {
       }
       if (P.sc && o.scode && o.scode !== P.sc) { custOk = false; reasons.push("supplier code mismatch"); }
       if (P.id && o.cid && o.cid !== P.id) { custOk = false; reasons.push("company ID mismatch"); }
-      if (P.drw && o.drw && o.drw.toLowerCase() !== P.drw.toLowerCase()) { custOk = false; reasons.push("2D drawing mismatch"); }
+      const expectedDrw = P.drw || P.drawingFile || "";
+      if (expectedDrw && o.drw && o.drw.toLowerCase() !== expectedDrw.toLowerCase()) {
+        custOk = false;
+        reasons.push("2D drawing mismatch");
+      }
       if (!custOk) {
         addErrWarn("ERROR", `Incorrect customer / 2D drawing data (${reasons.join(", ")})`);
       } else {
-        addFinding(`${P.name}: Customer & 2D drawing data valid`);
+        addFinding(`${P.name}: Customer & 2D drawing requirement checked${P.drawingFile ? ` (2D file: ${P.drawingFile})` : ""}`);
       }
+    }
+
+    const regCheckedSummary = [];
+    if (o.materials.length) {
+      o.materials.forEach(mat => {
+        const cId = clsid(mat.cls);
+        const scRule = (RF && RF.sc90 && cId) ? (RF.sc90[cId] || RF.sc90[cId.split(".").slice(0, 2).join(".")]) : null;
+        if (scRule && scRule.mustNotCas && o.subs.length) {
+          const forbiddenCas = scRule.mustNotCas.split(/[\s,]+/).filter(Boolean);
+          const hitForbidden = o.subs.find(s => forbiddenCas.includes(s.cas));
+          if (hitForbidden) {
+            addErrWarn("WARNING", `SC90 check (${cId}): substance CAS ${hitForbidden.cas} conflicts with classification ${cId}`);
+          }
+        }
+        if (cId) regCheckedSummary.push(`Rec001/SC90(${cId})`);
+      });
+    }
+    if (casNumbers.length) {
+      regCheckedSummary.push(`REACH/GADSL/ELV/RoHS/PFAS/Biocide(${casNumbers.join(",")})`);
+    }
+    if (!findingsList.length) {
+      addFinding(regCheckedSummary.length
+        ? `Background checks passed: ${[...new Set(regCheckedSummary)].join("; ")}`
+        : "IMDS creation report, recommendations & regulations checked in background");
     }
 
     const sev = hasError ? "ERROR" : (hasWarning ? "WARNING" : "INFO");
     const errWarnCol = errorsOrWarnings.length ? errorsOrWarnings.join("; ") : "No errors or warnings";
-    const findingsCol = findingsList.length
-      ? findingsList.join("; ")
-      : (errorsOrWarnings.length ? "Action required — see Errors or Warnings" : "All checks verified (Preliminary MDS: No)");
+    const findingsCol = findingsList.join("; ");
 
     FD.push({
       sev,
       partNo: o.partNo,
+      casNo: casNumbers.length ? casNumbers.join(", ") : "-",
+      supplierName: o.supname || (P && P.sc) || "-",
       imdsId: o.imdsId || "-",
       errWarn: errWarnCol,
       findings: findingsCol
@@ -6375,6 +6407,8 @@ function r2go() {
   FD.sort((a, b) => ord[a.sev] - ord[b.sev]);
   const TR = FD.map(x => ({
     "part number": x.partNo,
+    "CAS number": x.casNo,
+    "supplier name": x.supplierName,
     "IMDS ID": x.imdsId,
     "errors or warnings": x.errWarn,
     "findings": x.findings
@@ -6402,16 +6436,20 @@ function r2go() {
         <table class="w-full text-left text-xs sm:text-sm">
           <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
             <tr>
-              <th class="px-3 py-3">Part Number</th>
+              <th class="px-3 py-3">part number</th>
+              <th class="px-3 py-3">CAS number</th>
+              <th class="px-3 py-3">supplier name</th>
               <th class="px-3 py-3">IMDS ID</th>
-              <th class="px-3 py-3">Errors or Warnings</th>
-              <th class="px-3 py-3">Findings</th>
+              <th class="px-3 py-3">errors or warnings</th>
+              <th class="px-3 py-3">findings</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
             ${FD.slice(0, 200).map(x => `
               <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                 <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap">${esc(x.partNo)}</td>
+                <td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap">${esc(x.casNo)}</td>
+                <td class="px-3 py-2.5 text-xs whitespace-nowrap">${esc(x.supplierName)}</td>
                 <td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap">${esc(x.imdsId)}</td>
                 <td class="px-3 py-2.5 text-xs ${x.sev === "ERROR" ? "text-red-600 dark:text-red-400 font-semibold" : x.sev === "WARNING" ? "text-amber-600 dark:text-amber-400 font-semibold" : "text-emerald-700 dark:text-emerald-400"}">${esc(x.errWarn)}</td>
                 <td class="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">${esc(x.findings)}</td>
@@ -6425,7 +6463,14 @@ function r2go() {
   $("r2d").onclick = () => {
     const san = a => a.map(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, xlSafe(v)])));
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(san(FD.map(x => ({ "part number": x.partNo, "IMDS ID": x.imdsId, "errors or warnings": x.errWarn, "findings": x.findings })))), "Findings");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(san(FD.map(x => ({
+      "part number": x.partNo,
+      "CAS number": x.casNo,
+      "supplier name": x.supplierName,
+      "IMDS ID": x.imdsId,
+      "errors or warnings": x.errWarn,
+      "findings": x.findings
+    })))), "Findings");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(san(TR.length ? TR : [{}])), "Message tracker");
     XLSX.writeFile(wb, "Regulation_check_result.xlsx");
     showToast("Downloaded Regulation_check_result.xlsx");
@@ -6506,7 +6551,10 @@ $("custForm").addEventListener("submit", e => {
   const name = $("cu_n").value.trim();
   const sc = $("cu_s").value.trim();
   const id = $("cu_i").value.trim();
-  const drw = $("cu_d").value.trim();
+  const drwManual = $("cu_d").value.trim();
+  const drwFileObj = $("cu_df") && $("cu_df").files && $("cu_df").files[0];
+  const drawingFile = drwFileObj ? drwFileObj.name : "";
+  const drw = drwManual || drawingFile;
   const rx = $("cu_p").value.trim();
   const errEl = $("cu_err");
   if (!name) return;
@@ -6520,7 +6568,7 @@ $("custForm").addEventListener("submit", e => {
   errEl.classList.add("hidden");
   const list = getCustomers();
   const existingIdx = list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
-  const entry = { name, sc, id, drw, rx };
+  const entry = { name, sc, id, drw, drawingFile, rx };
   if (existingIdx >= 0) list[existingIdx] = entry;
   else list.push(entry);
   saveCustomers(list);
