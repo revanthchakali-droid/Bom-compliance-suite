@@ -5088,13 +5088,74 @@ function showMod(n) {
 // =========================================================================
 let BOM = null, IM = null, SUP = null, RES = null, view = "all";
 
+function parseSheetWithSmartHeader(ws) {
+  // First standard pass
+  let rows = XLSX.utils.sheet_to_json(ws, { defval: "", raw: false });
+  // Check if keys look like __EMPTY or if there is a better header row in the top 15 rows
+  const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+  if (rawMatrix && rawMatrix.length > 1) {
+    const keys = Object.keys(rows[0] || {});
+    const looksLikeBanner = !keys.length || keys.every(k => /^__EMPTY/.test(k) || k.trim() === "");
+    let bestRowIdx = 0;
+    let bestScore = -1;
+    const scanLimit = Math.min(15, rawMatrix.length);
+    for (let i = 0; i < scanLimit; i++) {
+      const rArr = rawMatrix[i] || [];
+      const nonEmpty = rArr.filter(c => String(c ?? "").trim() !== "");
+      const headerHits = nonEmpty.filter(c => /(?:level|assy|part|item|name|descr|supplier|vendor|imds|qty|quantity|status|rev|type|mat|cas|weight|mass|classif)/i.test(String(c))).length;
+      const score = headerHits * 10 + nonEmpty.length;
+      if (score > bestScore && nonEmpty.length >= 2) {
+        bestScore = score;
+        bestRowIdx = i;
+      }
+    }
+    if (looksLikeBanner || (bestRowIdx > 0 && bestScore >= 12)) {
+      const hdrRow = rawMatrix[bestRowIdx].map((h, idx) => {
+        const clean = String(h ?? "").trim();
+        return clean || `Column_${idx + 1}`;
+      });
+      const dataRows = [];
+      for (let r = bestRowIdx + 1; r < rawMatrix.length; r++) {
+        const arr = rawMatrix[r] || [];
+        if (arr.every(c => String(c ?? "").trim() === "")) continue;
+        const obj = {};
+        hdrRow.forEach((hk, cIdx) => {
+          obj[hk] = String(arr[cIdx] ?? "").trim();
+        });
+        dataRows.push(obj);
+      }
+      if (dataRows.length >= rows.length) {
+        rows = dataRows;
+      }
+    }
+  }
+  return rows.filter(r => Object.values(r).some(v => String(v ?? "").trim() !== ""));
+}
+
 function readSpreadsheet(file, cb, statusId) {
   $(statusId).textContent = "Reading " + file.name + "...";
   const r = new FileReader();
   r.onload = () => setTimeout(() => {
     try {
-      const wb = XLSX.read(r.result, { type: "array" });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: false });
+      const wb = XLSX.read(r.result, { type: "array", dense: false });
+      let rows = [];
+      if (wb.SheetNames.length > 1) {
+        // Combine rows across sheets if a BOM/list is split across sheets with matching structure
+        const firstRows = parseSheetWithSmartHeader(wb.Sheets[wb.SheetNames[0]]);
+        const firstCols = new Set(Object.keys(firstRows[0] || {}).map(k => k.toLowerCase().trim()));
+        rows = firstRows;
+        for (let s = 1; s < wb.SheetNames.length; s++) {
+          if (/error|warn|messag|log|summary|pivot/i.test(wb.SheetNames[s])) continue;
+          const sRows = parseSheetWithSmartHeader(wb.Sheets[wb.SheetNames[s]]);
+          const sCols = new Set(Object.keys(sRows[0] || {}).map(k => k.toLowerCase().trim()));
+          const overlap = [...firstCols].filter(c => sCols.has(c)).length;
+          if (overlap >= 2 && sRows.length > 0) {
+            rows = rows.concat(sRows);
+          }
+        }
+      } else {
+        rows = parseSheetWithSmartHeader(wb.Sheets[wb.SheetNames[0]]);
+      }
       $(statusId).textContent = `${file.name} (${rows.length.toLocaleString()} rows)`;
       cb(rows);
     } catch (e) {
@@ -5461,7 +5522,7 @@ function draw() {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-            ${rows.slice(0, 150).map(item => {
+            ${rows.slice(0, 500).map(item => {
               const r = item.stdRow;
               return `
                 <tr class="${item.ageFlag ? "bg-red-50/80 dark:bg-red-950/30" : "hover:bg-slate-50/60 dark:hover:bg-slate-800/40"}">
@@ -5471,7 +5532,7 @@ function draw() {
           </tbody>
         </table>
       </div>
-      ${rows.length > 150 ? `<div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">Showing first 150 of ${rows.length} rows. Download the Excel file for the full report.</div>` : ""}
+      ${rows.length > 500 ? `<div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">Showing first 500 of ${rows.length.toLocaleString()} rows in preview — all ${rows.length.toLocaleString()} rows are included in the Excel download.</div>` : ""}
     </div>`;
   $("dl").onclick = saveMod1;
 }
@@ -5914,7 +5975,7 @@ $("r2b").onchange = async e => {
     }
     const buf = await f.arrayBuffer();
     const wb = XLSX.read(buf, { type: "array" });
-    const sj = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: "", raw: false }) : [];
+    const sj = n => wb.Sheets[n] ? parseSheetWithSmartHeader(wb.Sheets[n]) : [];
     const rows = sj(wb.SheetNames[0]);
     const msheets = wb.SheetNames.filter((n, i) => i > 0 && /error|warn|messag/i.test(n));
     RL = { rows, mrows: msheets.flatMap(n => sj(n)), msName: msheets.join(", ") };
@@ -6445,7 +6506,7 @@ function r2go() {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-            ${FD.slice(0, 200).map(x => `
+            ${FD.slice(0, 1000).map(x => `
               <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                 <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap">${esc(x.partNo)}</td>
                 <td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap">${esc(x.casNo)}</td>
@@ -6457,7 +6518,7 @@ function r2go() {
           </tbody>
         </table>
       </div>
-      ${FD.length > 200 ? `<div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">Showing first 200 of ${FD.length} rows. Download the Excel workbook for all rows.</div>` : ""}
+      ${FD.length > 1000 ? `<div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">Showing first 1,000 of ${FD.length.toLocaleString()} rows in preview — all ${FD.length.toLocaleString()} rows are included in the Excel download.</div>` : ""}
     </div>`;
 
   $("r2d").onclick = () => {
