@@ -5832,16 +5832,18 @@ async function parsePdfReport(file) {
       currentMdsId = mdsMatch[1].replace(/\s*\/\s*/, "/");
     }
 
-    // 2. Identify Top-Level Part Number from Recipient Data / Top Node (Part/Item No., Customer Part No., Part No.)
-    const explicitPnMatch = line.match(/(?:part\/item\s*no\.?|customer\s*part\s*(?:no\.?|number)?|part\s*(?:no\.?|number))\s*[:\-]\s*([A-Z0-9._-]{4,25})/i);
-    if (explicitPnMatch && !/^\d+\/\d+$/.test(explicitPnMatch[1])) {
-      topPartNo = explicitPnMatch[1].trim();
-    } else if (!topPartNo) {
-      const lineWithoutMds = line.replace(/\b\d{5,12}\s*\/\s*\d+(?:\.\d+)?\b/g, " ").replace(/\b\d{2,7}-\d{2}-\d\b/g, " ");
-      const pnTokenMatch = lineWithoutMds.match(/\b([A-Z]{0,4}\d{6,12}[A-Z0-9._-]{0,6})\b/i);
-      if (pnTokenMatch && !/^(?:19|20)\d{6}$/.test(pnTokenMatch[1])) {
-        topPartNo = pnTokenMatch[1].trim();
-      }
+    // 2. Identify Part / Sub-Assembly / Component Number from Recipient Data, Tree Nodes, or Part/Item No.
+    const explicitPnMatch = line.match(/(?:part\/item\s*no\.?|customer\s*part\s*(?:no\.?|number)?|part\s*(?:no\.?|number)|item\s*no\.?|article\s*no\.?)\s*[:\-]\s*([A-Z0-9._-]{4,25})/i);
+    const lineWithoutMds = line.replace(/\b\d{5,12}\s*\/\s*\d+(?:\.\d+)?\b/g, " ").replace(/\b\d{2,7}-\d{2}-\d\b/g, " ");
+    const pnTokenMatch = lineWithoutMds.match(/\b([A-Z]{1,4}\d{6,10}[A-Z0-9._-]{0,6}|\d{7,10})\b/);
+    const candidatePn = explicitPnMatch && !/^\d+\/\d+$/.test(explicitPnMatch[1])
+      ? explicitPnMatch[1].trim()
+      : (pnTokenMatch && !/^(?:19|20)\d{6}$/.test(pnTokenMatch[1]) && !/\b(?:cas|weight|mass|portion|level|version|id)\b/i.test(line)
+          ? pnTokenMatch[1].trim()
+          : "");
+
+    if (candidatePn) {
+      if (!topPartNo) topPartNo = candidatePn;
     }
 
     const scMatch = line.match(/supplier\s*code\s*[:\-]\s*([A-Z0-9._-]{2,})/i);
@@ -6096,10 +6098,11 @@ function r2go() {
     const c = g(r, "comp"), m = g(r, "mat"), sName = g(r, "sub"), casVal = g(r, "cas"), id = g(r, "mds"), pCol = g(r, "partno");
     const nodeType = classifyImdsNode(g(r, "typ") || (m ? "Material" : (sName || casVal ? "Substance" : c)), !!m, !!casVal, !!g(r, "cls"), !m && !c && !!(sName || casVal));
 
-    let candidatePart = pCol || c || "";
-    if (/^\d+\s*\/\s*\d+(?:\.\d+)?$/.test(candidatePart)) candidatePart = c || "";
+    const cpnVal = g(r, "cpn");
+    let candidatePart = pCol || cpnVal || c || "";
+    if (/^\d+\s*\/\s*\d+(?:\.\d+)?$/.test(candidatePart)) candidatePart = cpnVal || c || "";
 
-    if ((nodeType === "Material" || nodeType === "Substance") && !pCol && lastParentPart) {
+    if ((nodeType === "Material" || nodeType === "Substance") && !pCol && !cpnVal && lastParentPart) {
       candidatePart = lastParentPart;
     } else if (candidatePart) {
       lastParentPart = candidatePart;
@@ -6230,7 +6233,7 @@ function r2go() {
           const supMatch = (id1 && id2 && id1 === id2) ||
                            (s1 && s2 && (s1 === s2 || (Math.min(s1.length, s2.length) >= 4 && (s1.includes(s2) || s2.includes(s1))))) ||
                            hasSharedWord;
-          if (!supMatch) bomMismatches.push(`supplier mismatch (${o.supname} vs BOM ${bomHit.supplier})`);
+          if (!supMatch) addErrWarn("ERROR", `supplier mismatch (${o.supname} vs BOM ${bomHit.supplier})`);
         }
         if (bomHit.imdsId && o.imdsId) {
           const id1 = sqk(bomHit.imdsId).split("/")[0];
