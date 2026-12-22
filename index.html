@@ -5812,7 +5812,7 @@ async function parsePdfReport(file) {
       });
   }
 
-  let topPartNo = "", currentMdsId = "", currentComp = "", currentMat = "", currentSupName = "", currentSc = "", currentCid = "", currentDrw = "", currentDesc = "";
+  let topPartNo = "", activePartNo = "", currentMdsId = "", currentComp = "", currentMat = "", currentSupName = "", currentSc = "", currentCid = "", currentDrw = "", currentDesc = "";
   const rows = [];
 
   const stripContactInfo = s => String(s || "")
@@ -5833,7 +5833,7 @@ async function parsePdfReport(file) {
     }
 
     // 2. Identify Part / Sub-Assembly / Component Number from Recipient Data, Tree Nodes, or Part/Item No.
-    const explicitPnMatch = line.match(/(?:part\/item\s*no\.?|customer\s*part\s*(?:no\.?|number)?|part\s*(?:no\.?|number)|item\s*no\.?|article\s*no\.?)\s*[:\-]\s*([A-Z0-9._-]{4,25})/i);
+    const explicitPnMatch = line.match(/(?:part\/item\s*no\.?|item-\s*\/mat\.-no\.?|customer\s*part\s*(?:no\.?|number)?|part\s*(?:no\.?|number)|item\s*no\.?|article\s*no\.?)\s*[:\-]\s*([A-Z0-9._-]{4,25})/i);
     const lineWithoutMds = line.replace(/\b\d{5,12}\s*\/\s*\d+(?:\.\d+)?\b/g, " ").replace(/\b\d{2,7}-\d{2}-\d\b/g, " ");
     const pnTokenMatch = lineWithoutMds.match(/\b([A-Z]{1,4}\d{6,10}[A-Z0-9._-]{0,6}|\d{7,10})\b/);
     const candidatePn = explicitPnMatch && !/^\d+\/\d+$/.test(explicitPnMatch[1])
@@ -5844,6 +5844,9 @@ async function parsePdfReport(file) {
 
     if (candidatePn) {
       if (!topPartNo) topPartNo = candidatePn;
+      if (!/\b\d{2,7}-\d{2}-\d\b/.test(line)) {
+        activePartNo = candidatePn;
+      }
     }
 
     const scMatch = line.match(/supplier\s*code\s*[:\-]\s*([A-Z0-9._-]{2,})/i);
@@ -5907,7 +5910,7 @@ async function parsePdfReport(file) {
 
     const hasUsefulData = casMatches.length || isMsg || lineCls || lineStd || lineNorm || lineSym || lineRec || lineApp || lineBio || linePpm || linePrelim || lineWt || explicitPnMatch;
     if (hasUsefulData && (topPartNo || currentComp || currentMat)) {
-      const parentPart = topPartNo || currentComp || currentMat;
+      const parentPart = activePartNo || topPartNo || currentComp || currentMat;
       let inferredType = "Component";
       if (casMatches.length && !lineCls) {
         inferredType = "Substance";
